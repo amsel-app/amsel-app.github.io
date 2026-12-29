@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md)
 
-The page a guest opens to join an Amsel call. Amsel is a private prototype for one-to-one video calls: sound and picture go directly between the two devices.
+The page a guest opens to join an Amsel call. [Amsel](https://github.com/Weegee/amsel) makes one-to-one video calls: sound and picture go directly between the two devices.
 
 Open the link you were sent, tap **Join** and allow camera and microphone. Without a link the page asks for one.
 
