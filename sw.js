@@ -7,15 +7,20 @@
 
 const CACHE = 'amsel';
 const FILES = ['./', 'manifest.webmanifest']; // Icons are kept by the phone itself.
-const PATHS = new Map(FILES.map(file => [new URL(file, registration.scope).pathname, file]));
+// Kept if they are there: a page of one's own without them still works, in the font of the system.
+const FONTS = ['atkinson-400.woff', 'atkinson-700.woff'];
+const PATHS = new Map([...FILES, ...FONTS].map(file => [new URL(file, registration.scope).pathname, file]));
 PATHS.set(new URL('index.html', registration.scope).pathname, './');
 // With a copy at hand a silent network is not waited for any longer than this.
 const PATIENCE = 3000;
 
 addEventListener('install', event => {
   // What the browser has just loaded is not fetched a second time.
-  const files = FILES.map(file => new Request(file, { cache: 'force-cache' }));
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(files)).then(() => skipWaiting()));
+  const request = file => new Request(file, { cache: 'force-cache' });
+  event.waitUntil(caches.open(CACHE).then(async cache => {
+    await cache.addAll(FILES.map(request));
+    await Promise.allSettled(FONTS.map(file => cache.add(request(file))));
+  }).then(() => skipWaiting()));
 });
 addEventListener('activate', event => event.waitUntil(clients.claim()));
 
@@ -73,8 +78,25 @@ async function derive(secret, label, size = 32) {
 
 // Name of the caller, time of the call in seconds since 1970 and the link in a message. Nothing is
 // stored yet: `next` is what the contact holds once the message counts as opened.
+const bytes = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const url = data => btoa(String.fromCharCode(...data)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+// The link by which a contact is called, with the addresses it calls from now: they change, the first 65 bytes
+// with the version, the secret and the fingerprint stay. Whatever follows the addresses is for that call only.
+// So is a call on another port, beside one which waits already: the first address names the port of the contacts.
+function moved(kept, call) {
+  if (!kept) return kept;
+  const [own, sent] = [bytes(kept), bytes(call)], ports = [];
+  const step = (b, at) => ({ 4: 7, 6: 19 })[b[at]];
+  const port = (b, at) => b[at + step(b, at) - 2] << 8 | b[at + step(b, at) - 1];
+  let end = 65;
+  for (; step(sent, end); end += step(sent, end)) ports.push(port(sent, end));
+  if (own[0] !== sent[0] || end > sent.length || !ports.includes(port(own, 65))) return kept;
+  return url([...own.slice(0, 65), ...sent.slice(65, end)]);
+}
+
 async function read(ring) {
-  const b = Uint8Array.from(atob(ring.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const b = bytes(ring);
   if (b.length < 45 || b[0] !== 1) throw new Error('unreadable');
   const id = Array.from(b.slice(1, 9), x => x.toString(16).padStart(2, '0')).join('');
   const contact = await contacts('readonly', (store, found) => {
@@ -88,7 +110,7 @@ async function read(ring) {
   const key = await crypto.subtle.importKey('raw', await derive(chain, 'message'), 'AES-GCM', false, ['decrypt']);
   const plain = new Uint8Array(await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: b.slice(13, 25), additionalData: b.slice(0, 13) }, key, b.slice(25)));
-  const link = btoa(String.fromCharCode(...plain.slice(4))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const link = url(plain.slice(4));
   return { name: contact.name, time: new DataView(plain.buffer).getUint32(0), link,
     next: { contact: id, chain: await derive(chain, 'next'), number: number + 1 } };
 }
@@ -101,7 +123,7 @@ async function open(ring) {
     request.onsuccess = () => {
       const contact = request.result;
       if (!contact || contact.number >= next.number) return;
-      store.put({ ...contact, ...next });
+      store.put({ ...contact, ...next, link: moved(contact.link, call.link), last: { time: call.time, incoming: true } });
       found(true);
     };
   });
@@ -126,7 +148,16 @@ addEventListener('push', event => event.waitUntil((async () => {
   } catch {}
   let name;
   try {
-    ({ name } = await read(ring));
+    let next, time, link;
+    ({ name, next, time, link } = await read(ring));
+    // The list shows a call which nobody took, too.
+    await contacts('readwrite', store => {
+      const request = store.get(next.contact);
+      request.onsuccess = () => {
+        const contact = request.result;
+        if (contact) store.put({ ...contact, link: moved(contact.link, link), last: { time, incoming: true } });
+      };
+    });
   } catch {}
   const address = registration.scope + (ring && `#${RING}${ring}`);
   await registration.showNotification(name ?? 'Amsel', { body: INCOMING, tag: 'call', renotify: true,

@@ -6,7 +6,7 @@
 <meta name="text-scale" content="scale">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy"
-  content="default-src 'none'; script-src 'sha256-akOFhrdxC9d0YWrWChFQHT1cQNHHwpSY/z8B1Y4Tgsw=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'sha256-KZDuCAxY//ZrrKsHXL1vVfVfqLP6xKK0g8+zYhyTCmE='; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types amsel">
+  content="default-src 'none'; script-src 'sha256-+MumJnQ7kgLunSODzd3OfAcHZt9zPdPDx+5LEmHC8Wo=' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'sha256-THuWnxEAuNy+jo6btsmqSGNTRB/nW7P1T4JXElRh1lg='; connect-src wss://offchain.pub wss://relay.hivescope.xyz; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types amsel">
 <!-- On the home screen: without the browser around it, the picture under the status bar. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,14 +16,31 @@
   href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='18 18 72 72'%3E%3Cstyle%3E.b%7Bfill:%23ff91af%7D.m%7Bfill:%231c1b1f;stroke:%231c1b1f%7D@media (prefers-color-scheme:dark)%7B.b%7Bfill:%231c1b1f%7D.m%7Bfill:%23ff91af;stroke:%23ff91af%7D%7D%3C/style%3E%3Crect class='b' x='21' y='21' width='66' height='66' rx='16'/%3E%3Cg transform='translate(55.8 52.5) scale(.819) translate(-56 -54)'%3E%3Cpath class='m' d='M27 53A21.500 21.500 0 0 1 70 52C70 60 70.500 64 74 72C74.800 74.500 73 76 70.500 76.500C58 79 38 79 26.500 76.500C23.500 76 22 74 23 71.500C26 65 27 60 27 53Z' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath class='m' d='M77 47.500C82 48 87.500 50.500 90.500 53.500C87.500 57 82 59 77 59Z' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle class='b' cx='57' cy='50' r='8.6'/%3E%3Ccircle fill='%231c1b1f' cx='57' cy='50' r='5.85'/%3E%3Ccircle fill='%23ff91af' cx='59.32' cy='47.42' r='2.58'/%3E%3C/g%3E%3C/svg%3E">
 <title>Amsel</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fff; --fg: #16181d; --soft: #eef0f3; --line: #767b85;
-          --main: #0a5bc4; --on-main: #fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #111318; --fg: #f1f2f4; --soft: #23262e; --line: #8b909b; --main: #a9ccff; --on-main: #06213f; }
-  }
+  /* The font comes from beside the page. Text shows at once in the font of the system until it is there. */
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url(atkinson-400.woff) format('woff'); font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url(atkinson-700.woff) format('woff'); font-weight: 700;
+               font-display: swap; }
+  /* The look of the page, once: colours, sizes of text and distances. The rules behind them, for page, app and
+     window alike, are in docs/development/design.md. Rose is only a fill with ink on it, never a colour of text. */
+  :root { color-scheme: light; --bg: #f5f2ee; --card: #fdfbf8; --hair: #e2ddd6; --chip: #ebe6e0; --sel: #ded8d0;
+          --fg: #1c1b1f; --dim: #504c54; --act: #9c2450; --line: #7d767f; --red: #b3261e;
+          --good: #1a6e3e; --warn: #8a5100; --bad: #b3261e;
+          --rose: #ff91af; --ink: #1c1b1f; --danger: #d92d20;
+          /* Small text, text, headings of a card, title of a view. They grow with the text size of the device, but
+             never so far that a long word no longer fits a narrow screen. */
+          --t-s: min(.875rem, 7.4vw); --t-m: min(1.0625rem, 8vw); --t-l: min(1.375rem, 9vw); --t-xl: min(2rem, 10vw);
+          --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; accent-color: var(--act); }
+  /* showLook() names the look: the mode of the system or the chosen one, and pure black. */
+  :root:is([data-look=dark], [data-look=black]) { color-scheme: dark; --bg: #131215; --card: #211f24; --hair: #37343b;
+          --chip: #322f36; --sel: #3a363f; --fg: #f1eef3; --dim: #aaa5ae; --act: #ffb0c5; --line: #8f8a94;
+          --red: #ff8f86; --good: #5fd68b; --warn: #ffc94d; --bad: #ff8f86; }
+  :root[data-look=black] { --bg: #000; --card: #1a191c; --hair: #333036; }
+  /* Until the script has run. */
+  @media (prefers-color-scheme: dark) { :root:not([data-look]) { --bg: #000; } }
   * { box-sizing: border-box; margin: 0; }
   [hidden] { display: none !important; }
-  body { font: 1rem/1.35 system-ui, sans-serif; background: var(--bg); color: var(--fg); min-height: 100dvh;
+  html { background: var(--bg); }
+  body { font: var(--t-m)/1.3 'Atkinson Hyperlegible', system-ui, sans-serif; background: var(--bg); color: var(--fg); min-height: 100dvh;
          overflow-wrap: anywhere; }
   /* Over a picture everything is light on dark, in both colour schemes. */
   body:is([data-view=ready], [data-view=connecting], [data-view=call]) { background: #000; color: #fff; }
@@ -51,8 +68,8 @@
   [data-view=call].swapped #remote.small { z-index: 2; }
   .swapped #self { object-fit: contain; }
   #turn { display: none; }
-  [data-view=call] #turn { display: grid; place-items: center; position: absolute; right: 4px; bottom: 4px; width: 44px;
-    height: 44px; padding: 0; border: 0; border-radius: 50%; background: #1b1d22b8; color: #fff; transition: opacity .2s; }
+  [data-view=call] #turn { display: grid; place-items: center; position: absolute; right: 2px; bottom: 2px; width: 48px;
+    height: 48px; padding: 0; border: 0; border-radius: 50%; background: #1b1d22b8; color: #fff; transition: opacity .2s; }
   [data-view=call].swapped #turn { top: calc(env(safe-area-inset-top) + 16px);
     right: calc(env(safe-area-inset-right) + 16px); bottom: auto; }
   .quiet #turn { opacity: 0; pointer-events: none; }
@@ -76,67 +93,76 @@
          min-height: 100dvh; pointer-events: none;
          padding: max(12px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
                   calc(env(safe-area-inset-bottom) + 16px) max(6px, env(safe-area-inset-left)); }
-  body:not([data-view=ready], [data-view=connecting], [data-view=call]) main { justify-content: center; }
-  #stack { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 40rem;
+  #stack { display: flex; flex-direction: column; align-items: center; gap: var(--s4); width: 100%; max-width: 40rem;
            margin: 0 auto; text-align: center; }
   #stack > * { pointer-events: auto; max-width: 100%; }
-  #state { font-weight: 700; font-size: 1.0625rem; max-width: 30rem; padding: 0 12px; }
+  #state { font-weight: 700; max-width: 30rem; padding: 0 var(--s3); }
   #state:empty { display: none; }
   #state.sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%);
               white-space: nowrap; }
-  #hint { max-width: 30rem; padding: 0 12px; }
-  #tip { font-size: .9375rem; padding: 0 12px; }
+  #hint { max-width: 30rem; padding: 0 var(--s3); color: var(--dim); }
+  #tip { font-size: var(--t-s); padding: 0 var(--s3); }
+  #exchange { display: flex; gap: .6rem; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s3); font-size: var(--t-s); }
+  #exchange input { width: 1.25rem; height: 1.25rem; flex: none; }
   body:is([data-view=ready], [data-view=connecting], [data-view=call]) :is(#state, #tip, #top, #tools) {
     text-shadow: 0 0 4px #000, 0 0 2px #000; }
 
   button, select, input { font: inherit; }
   button { cursor: pointer; touch-action: manipulation; }
-  .pill { min-height: 54px; width: min(100% - 24px, 22rem); padding: .6rem 1.25rem; border: 0; border-radius: 999px;
-          background: var(--main); color: var(--on-main); font-weight: 700; font-size: 1.0625rem; }
-  body[data-view=ready] .pill { background: #a9ccff; color: #06213f; }
-  .pill:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-
-  #link { width: min(100% - 24px, 22rem); min-height: 54px; padding: .6rem 1.25rem; border: 1px solid var(--line);
-          border-radius: 999px; background: var(--soft); color: var(--fg); text-align: center; }
+  .pill { flex: none; min-height: 52px; width: 100%; padding: var(--s3) var(--s4); border: 0;
+          border-radius: 26px; background: var(--rose); color: var(--ink); font-weight: 700; }
+  .pill:disabled { opacity: .6; }
+  .pill:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  body[data-view=ready] .pill { width: min(100% - 24px, 22rem); }
+  body[data-view=ready] .pill:focus-visible { outline-color: #fff; }
+  .pill.quiet-one, [data-view=again] #open, [data-view=again] #home, [data-view=over] #open:not([hidden]) ~ #home { background: var(--chip); color: var(--fg); }
+  .pill.danger { background: var(--danger); color: #fff; }
 
   /* Installed on the home screen nothing zooms, pulls or gets marked by accident; in a tab zooming stays. */
   .app, .app body { overscroll-behavior: none; touch-action: pan-x pan-y; }
   .app body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .app input { user-select: text; -webkit-user-select: text; }
   /* The status bar of the phone writes in white, also over a light page. */
-  .app body:not([data-view=ready], [data-view=connecting], [data-view=call])::before { content: ''; position: fixed;
+  .app body:not([data-view=ready], [data-view=connecting], [data-view=call], [data-view=incoming])::before { content: ''; position: fixed;
     inset: 0 0 auto; height: env(safe-area-inset-top); background: #000; }
 
   #toolbox { position: relative; }
   #tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(4px, 1.5vw, 6px); }
-  #tools button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 5.4em; padding: 0;
+  #tools button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 5.1em; padding: 0;
     border: 0; background: none; color: #fff; font-weight: 600; font-size: .8125rem; line-height: 1.2;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  /* A button grows with a long word or large text instead of breaking the word. */
+  #tools button { min-width: min-content; overflow-wrap: break-word; }
   #tools i { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #1b1d22b8; }
-  svg { width: 26px; height: 26px; fill: currentColor; }
+  svg { width: 24px; height: 24px; fill: currentColor; }
+  #tools svg { width: 26px; height: 26px; }
   .when-off, .off .when-on { display: none; }
   .off .when-off { display: block; }
   #tools .off i { background: #f9c6c0; color: #8a1109; }
   #tools #leave { margin-left: clamp(6px, 3.6vw, 14px); }
-  #leave i, #tools #leave i { background: #d92d20; }
+  #leave i, #tools #leave i { background: var(--danger); }
   #tools button:focus-visible { outline: none; }
   #tools button:is(:focus-visible, .held) i { outline: 3px solid #fff; outline-offset: 3px; }
   .onecamera :is(#flip, #switch, #turn) { display: none !important; }
 
   #explain { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
-    width: min(330px, 100vw - 32px); max-height: 45dvh; overflow: auto; padding: 12px 16px; border-radius: 18px;
-    background: #fff; color: #15171b; text-align: start; box-shadow: 0 4px 24px #0006; }
+    width: min(330px, 100vw - 32px); max-height: 45dvh; overflow: auto; padding: var(--s3) var(--s4); border-radius: 16px;
+    background: var(--card); color: var(--fg); text-align: start; text-shadow: none; box-shadow: 0 4px 24px #0006; }
   #explain strong { display: block; }
 
   #top { position: fixed; z-index: 2; top: calc(env(safe-area-inset-top) + 20px);
     left: calc(env(safe-area-inset-left) + 20px); display: flex; align-items: center; gap: 8px; color: #fff;
     flex-wrap: wrap; max-width: calc(100vw - clamp(96px, 27vw, 220px) - 48px);
-    font-weight: 700; font-size: 1.0625rem; font-variant-numeric: tabular-nums; pointer-events: none; }
+    font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
   #check { white-space: nowrap; }
   #lock { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px;
     margin: -12px 0 -12px -12px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #fff;
     font-weight: 700; pointer-events: auto; }
-  #lock:has(#check:not([hidden])) { background: #1b1d22b8; }
+  /* As long as the code is not checked, this is the button which matters in a call. */
+  #lock:has(#check:not([hidden])) { background: var(--rose); color: var(--ink); text-shadow: none; }
+  /* One rose button at a time: with a trouble it is the one which helps. */
+  .told #lock:has(#check:not([hidden])) { background: #000b; color: #fff; }
+  .told #join { background: var(--chip); color: var(--fg); }
   #lock:focus-visible { outline: 3px solid #fff; }
   .quiet #lock { pointer-events: none; }
   /* Says for a moment how to get the buttons back, each time they go. */
@@ -148,6 +174,24 @@
   @keyframes peek { 0% { visibility: visible; opacity: 0; } 6%, 85% { visibility: visible; opacity: 1; }
     100% { visibility: hidden; opacity: 0; } }
   #top svg { width: 18px; height: 18px; }
+  /* What the other side has switched off. It stays when the buttons go: silence or a black picture is then
+     no fault. Below the check code and the time, and below a small picture up there. */
+  #theirs { position: fixed; z-index: 2; left: 50%; top: calc(env(safe-area-inset-top) + 4rem + 8px);
+    transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px;
+    width: max-content; max-width: calc(100vw - 32px); margin: 0; pointer-events: none; }
+  #theirs span { display: flex; align-items: center; gap: 8px; padding: .5rem 1rem; border-radius: 999px;
+    background: #000b; color: #fff; font-weight: 600; }
+  #theirs b { font-weight: inherit; }
+  #theirs [hidden] { display: none; }
+  #theirs svg { flex: none; width: 20px; height: 20px; }
+  body:has(.small[data-corner^=t]) #theirs {
+    top: calc(env(safe-area-inset-top) + 4rem + clamp(96px, 27vw, 220px) * 4 / 3 + 8px); }
+  @media (orientation: landscape) {
+    body:has(.small[data-corner^=t]) #theirs {
+      top: calc(env(safe-area-inset-top) + 4rem + clamp(96px, 17vw, 220px) * 9 / 16 + 8px); }
+  }
+  /* The values take the upper part. */
+  body:has(#live:not([hidden])) #theirs { top: auto; bottom: calc(env(safe-area-inset-bottom) + var(--stack, 8rem) + 28px); }
   #mutedSign { position: fixed; z-index: 2; left: calc(env(safe-area-inset-left) + 18px);
     bottom: calc(env(safe-area-inset-bottom) + 16px); display: grid; place-items: center; width: 40px; height: 40px;
     border-radius: 50%; background: #f9c6c0; color: #8a1109; visibility: hidden; }
@@ -161,74 +205,196 @@
   .quiet #stack, .quiet #stack * { pointer-events: none !important; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-  dialog { border: 0; padding: 0; overflow: auto; }
-  h2 { font-size: 1.0625rem; }
-  #tour { width: min(330px, 100vw - 30px); max-height: calc(100dvh - 24px); margin: auto auto 20dvh;
-    border-radius: 18px; background: #fff; color: #15171b; }
+  h2 { font-size: var(--t-m); }
+  #tour { width: min(330px, 100vw - 30px); max-height: calc(80dvh - 12px); margin: auto auto 20dvh;
+    border-radius: 16px; background: var(--card); color: var(--fg); }
   #tour::backdrop { background: #000b; }
-  #tour div { padding: 14px 16px; }
+  /* A step at a button: what dims the rest is a shadow around that button, which stays bright. */
+  #tour.spot::backdrop { background: none; }
+  .group.spot { position: relative; z-index: 1; border-radius: 16px; background: var(--bg); scroll-margin-top: var(--s4);
+    box-shadow: 0 0 0 var(--s2) var(--bg), 0 0 0 11px var(--rose), 0 0 0 100vmax #000b; }
+  #tour.spot { margin-bottom: calc(env(safe-area-inset-bottom) + var(--s4)); }
+  #tour div { padding: var(--s4); }
   #tour footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     margin-top: 12px; font-weight: 700; }
-  #tourNext { min-height: 44px; margin-left: auto; padding: .4rem 1.25rem; border: 0; border-radius: 999px;
-    background: #1d5fd0; color: #fff; font-weight: 700; }
-  #tourNext:focus-visible { outline: 3px solid #15171b; outline-offset: 2px; }
+  #tourNext { min-height: 48px; margin-left: auto; padding: var(--s2) var(--s5); border: 0;
+    border-radius: 999px; background: var(--rose); color: var(--ink); font-weight: 700; }
+  #tourNext:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
   @media (max-height: 500px) { #tour { margin: auto; } }
 
-  #card { display: flex; flex-direction: column; gap: .5rem; padding: 18px; border-radius: 20px; text-align: start;
-    background: var(--bg); color: var(--fg); box-shadow: 0 2px 24px #0006; text-shadow: none; }
-  #card h2 { font-size: 1.35rem; line-height: 1.25; }
+  #card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); border-radius: 16px; text-align: start;
+    background: var(--card); color: var(--fg); box-shadow: 0 2px 24px #0006; text-shadow: none; }
+  #card h2 { font-size: var(--t-l); line-height: 1.25; }
   #card h2 span { margin-inline-end: .35em; }
-  #card button { width: 100%; min-height: 48px; border: 0; border-radius: 14px; }
-  #cardDo { min-height: 56px; background: var(--main); color: var(--on-main); font-size: 1.1rem; font-weight: 600; }
-  #card .quietly, #unsolved { background: none; color: var(--main); }
-  #unsolved { min-height: 48px; padding: .4rem .9rem; border: 0; }
+  #card button { width: 100%; }
+  #card .pill { margin-top: var(--s2); }
   #live { position: fixed; z-index: 1; top: calc(env(safe-area-inset-top) + max(48px, 3.2rem)); left: 8px; width: min(100% - 16px, 24rem);
-    padding: 12px; border-radius: 14px; background: #1c1c1cf0; color: #f1f2f4;
-    font-size: clamp(12px, .9rem, min(3.8vw, 1.9vh)); line-height: 1.35; pointer-events: none; }
+    padding: var(--s3); border-radius: 16px; background: #1c1c1cf0; color: #f1f2f4;
+    --good: #5fd68b; --warn: #ffc94d; --bad: #ff8f86;
+    font-size: clamp(12px, .9rem, min(3.8vw, 1.9vh)); line-height: 1.35;
+    /* It ends above the buttons; what does not fit scrolls in the card. */
+    max-height: calc(100dvh - env(safe-area-inset-top) - max(48px, 3.2rem) - var(--stack, 0px)
+      - env(safe-area-inset-bottom) - 24px); overflow-y: auto; overscroll-behavior: contain; }
+  #live.squeezed { visibility: hidden; }
   #live h2 { font-size: 1.1em; }
   #live li { display: grid; grid-template-columns: 7em 1fr 5em; gap: .5em; align-items: center; }
   /* With a card the picture between both has to stay free, and with large text also all else. */
   body.told #live :is(ul, ol), body.tight :is(#pip, #top, #live) { display: none; }
-  #live :is(ul, ol), #history, #parts { padding: 0; list-style: none; }
+  #live :is(ul, ol) { padding: 0; list-style: none; }
   #live ul { margin: .4rem 0; font-variant-numeric: tabular-nums; }
   #live ol { border-top: 1px solid #fff3; padding-top: .4rem; }
-  #live ol li, #history li { display: block; }
+  #live ol li { display: block; }
   #live ol:empty { display: none; }
   body.crowded #pip { visibility: hidden; }
   #live svg { width: 5em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; }
-  .good { color: #6fdc8c; } .warn { color: #ffd166; } .bad { color: #ff8f85; }
-  #parts li { padding: .5rem 0; border-bottom: 1px solid var(--line); }
-  #parts li:last-child { border: 0; }
-  #parts p { padding-inline-start: 1.15em; font-size: .9rem; font-variant-numeric: tabular-nums; }
-  /* On the light sheet the colours over the picture would be too pale. */
-  @media (prefers-color-scheme: light) { #panel .good { color: #146c2e; } #panel .warn { color: #7a5200; } #panel .bad { color: #b3261e; } }
-  #send, #share { margin-block-end: 8px; }
-  #panel #send { background: var(--main); color: var(--on-main); font-weight: 600; }
-  #reportShown { max-height: 14rem; margin: .5rem 0; padding: .5rem; overflow: auto; border: 1px solid var(--line);
-    border-radius: 8px; font-size: .8rem; white-space: pre-wrap; user-select: text; }
+  .good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  /* The parts every view outside the picture is made of: a bar, a title, groups of rows, one rose button. */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; align-self: stretch; min-height: 48px; margin-inline: calc(-1 * var(--s3)); }
+  #stack > .bar { max-width: none; }
+  .bar .right { margin-inline-start: auto; }
+  .text { display: inline-flex; align-items: center; justify-content: center; gap: var(--s1); min-width: 48px; min-height: 48px;
+    padding: 0 var(--s3); border: 0; border-radius: 14px; background: none; color: var(--act); font-weight: 700; }
+  .bar .text > svg:first-child { margin-inline-start: calc(-1 * var(--s2)); }
+  .title { align-self: stretch; font-size: var(--t-xl); line-height: 1.2; font-weight: 700; text-align: start; }
+  .group { display: flex; flex-direction: column; align-self: stretch; text-align: start; }
+  .group > h3 { padding: 0 var(--s4) var(--s2); color: var(--dim); font-size: var(--t-s); font-weight: 400; }
+  .group > .note { padding: var(--s2) var(--s4) 0; }
+  .note, .dim { color: var(--dim); font-size: var(--t-s); }
+  .rows { align-self: stretch; padding: 0; border-radius: 16px; overflow: hidden; background: var(--card); list-style: none; text-align: start; }
+  .rows > * { position: relative; }
+  .rows > :not([hidden]) ~ :not([hidden])::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto var(--inset, var(--s4));
+    border-top: 1px solid var(--hair); pointer-events: none; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); width: 100%; min-height: 52px; padding: var(--s3) var(--s4);
+    border: 0; background: none; color: var(--fg); text-align: start; overflow-wrap: break-word; }
+  .row > :first-child:not(svg), .row > svg + span { flex: 1; min-width: min-content; }
+  .row small { display: block; color: var(--dim); font-size: var(--t-s); }
+  /* Its arrow never stands on a line of its own; a chosen value may go below its name. */
+  :is(button, summary).row { flex-wrap: nowrap; }
+  .row > svg { flex: none; }
+  .row .value, .row > .next, .row select { color: var(--dim); }
+  .row > .next { width: 20px; height: 20px; }
+  .row.act { color: var(--act); }
+  .row.red { color: var(--red); }
+  .row:disabled { color: var(--dim); cursor: default; }
+  .row select { max-width: 100%; min-height: 48px; margin-block: calc(-1 * var(--s3)); border: 0; background: none; text-align: end; text-align-last: end; }
+  .row option { background: var(--card); color: var(--fg); }
+  @media (hover: hover) { :is(button, label, summary).row:not(:disabled):hover, #contactList button:hover { background: var(--chip); } }
+  :is(button, summary).row:not(:disabled):active, #contactList button:active { background: var(--sel); }
+  .rows :is(button, summary, select):focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; border-radius: 16px; }
+  .text:focus-visible { outline: 3px solid var(--fg); outline-offset: -3px; }
+  .switch:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .switch { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 52px; height: 32px; border: 2px solid var(--line);
+    border-radius: 999px; background: var(--chip); cursor: pointer; }
+  .switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--line);
+    transition: transform .15s; }
+  .switch:checked { border-color: var(--act); background: var(--act); }
+  .switch:checked::after { transform: translateX(20px); background: var(--card); }
+  summary.row { list-style: none; cursor: pointer; }
+  summary.row::-webkit-details-marker { display: none; }
+  details[open] > summary > .next { transform: rotate(90deg); }
+  .inside { display: flex; flex-direction: column; gap: var(--s3); padding: 0 var(--s4) var(--s4); }
+  .field { width: 100%; min-height: 52px; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card); color: var(--fg); }
+  .field::placeholder { color: var(--dim); }
+  .field:focus-visible { outline: 3px solid var(--fg); outline-offset: 1px; }
 
-  #panel { width: min(100%, 30rem); max-width: 100%; max-height: min(85dvh, 40rem); margin: auto auto 0;
-    border-radius: 20px 20px 0 0; background: var(--bg); color: var(--fg); box-shadow: 0 -2px 24px #0006; }
-  #panel::backdrop { background: #0008; }
-  #panel > div { display: flex; flex-direction: column; gap: .75rem;
-    padding: 12px 16px calc(env(safe-area-inset-bottom) + 16px); }
-  #panel header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
-  #panel :is(button, select) { min-height: 48px; max-width: 100%; padding: .4rem .9rem; border: 1px solid var(--line);
-    border-radius: 14px; background: var(--soft); color: var(--fg); }
-  #panel label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-height: 48px; }
-  #panel input { width: 1.4rem; height: 1.4rem; }
-  /* One sheet, three pages: everything, the check code alone, the help. */
-  #panel[data-page=main] [data-page=help], #panel:is([data-page=code], [data-page=help]) > div > :not(header) { display: none; }
-  #panel[data-page=code] > div > [data-page~=code], #panel[data-page=help] > div > [data-page=help] { display: revert; }
-  #panel section h3 { font-size: 1.0625rem; margin-top: 1rem; }
-  #panel section h3:first-child { margin-top: 0; }
-  #panel section p { margin-top: .25rem; }
-  .strong { font-weight: 600; }
-  .strong svg { width: 1em; height: 1em; margin-inline-end: .35em; vertical-align: -.12em; }
-  .code { font-size: 1.75rem; font-weight: 600; letter-spacing: .05em; }
-  summary { min-height: 48px; padding: .75rem 0; font-weight: 600; cursor: pointer; }
-  dl { display: flex; flex-direction: column; gap: .25rem; }
-  dl div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 1rem; }
+  /* Outside the picture: the bar at the top, what matters at the bottom, where the thumb is. */
+  body:not([data-view=ready], [data-view=connecting], [data-view=call]) main { padding: max(var(--s2), env(safe-area-inset-top))
+    max(var(--s4), env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + var(--s5)) max(var(--s4), env(safe-area-inset-left)); }
+  body:not([data-view=ready], [data-view=connecting], [data-view=call]) #stack { flex: 1; gap: var(--s4); max-width: 30rem; }
+  body:not(.book) :is(#back, #home) { display: none; }
+  /* The logo stands on the first screen only: with contacts the field for a link is a page of its own. */
+  body:not(.book) #linkTitle, .book[data-view=link] .brand { display: none; }
+  .book[data-view=link] #state { align-self: stretch; padding: 0; font-weight: 400; text-align: start; }
+  #state span { font-size: var(--t-m); font-weight: 400; }
+  .brand { display: flex; flex-direction: column; align-items: center; gap: var(--s3); margin-block: auto; font-size: var(--t-xl); line-height: 1.2; }
+  .brand svg { width: 88px; height: 88px; }
+  body:is([data-view=again], [data-view=over]) #state { margin-block: auto; font-size: var(--t-l); white-space: pre-line; }
+  .screen { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--s4); width: 100%; }
+  .screen > .group { margin-top: var(--s2); }
+  #contacts > .title + *, #add > .title + * { margin-top: calc(-1 * var(--s2)); }
+  #contactsNone { align-self: stretch; text-align: start; }
+  #contactList { --inset: 68px; }
+  #contactList li { display: flex; align-items: center; }
+  #contactList .who { flex: 1; display: flex; align-items: center; gap: var(--s3); min-width: 0; min-height: 64px; padding: var(--s2) 0 var(--s2) var(--s4);
+    border: 0; background: none; color: inherit; text-align: start; }
+  #contactList .who > :last-child { flex: 1; min-width: 0; }
+  #contactList .who small { display: block; color: var(--dim); font-size: var(--t-s); }
+  #contactList .name { display: block; }
+  #contactList .ring { flex: none; display: grid; place-items: center; align-self: stretch; width: 56px; min-height: 48px; padding: 0; border: 0;
+    background: none; color: var(--act); }
+  .face { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff;
+    font-size: 1.0625rem; font-weight: 700; overflow: hidden; }
+  .face.big { width: 96px; height: 96px; font-size: 2rem; }
+  .face[data-colour="0"] { background: #7a4b9e; } .face[data-colour="1"] { background: #2c7a70; }
+  .face[data-colour="2"] { background: #a0443c; } .face[data-colour="3"] { background: #34406b; }
+  #viewfinder { position: relative; flex: 1; align-self: stretch; min-height: 12rem; overflow: hidden; border-radius: 16px;
+    background: #2f333a; }
+  #scan { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #viewfinder::after { content: ''; position: absolute; inset: 0; margin: auto; width: min(210px, 70%); height: min(210px, 70%);
+    border: 4px solid #fff; border-radius: 24px; }
+  #add p { align-self: stretch; text-align: start; }
+  #add label { display: flex; flex-direction: column; gap: var(--s2); align-self: stretch; text-align: start; }
+  .wrong { color: var(--red); font-weight: 700; }
+  .wrong:empty { display: none; }
+  /* A call which comes in is dark in every mode, and black where black is chosen. */
+  body[data-view=incoming] { background: #131215; color: #fff; }
+  :root[data-look=black] body[data-view=incoming] { background: var(--bg); }
+  #incoming .face { margin-top: auto; }
+  .answers { display: flex; justify-content: space-around; align-self: stretch; margin-top: auto; }
+  .answers button { display: grid; justify-items: center; gap: var(--s2); min-width: min(6rem, 45%); padding: 0; border: 0; background: none; color: #fff; }
+  .answers i { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; }
+  .answers svg { width: 34px; height: 34px; }
+  .answers button:focus-visible { outline: none; }
+  .answers button:focus-visible i { outline: 3px solid #fff; outline-offset: 3px; }
+  #decline i { background: var(--danger); } #accept i { background: var(--rose); color: var(--ink); }
+  /* A wide window is no phone in a hand: there everything stands together in the middle. */
+  @media (min-width: 700px) {
+    body:is([data-view=home], [data-view=start], [data-view=link], [data-view=again], [data-view=over]) #bar { flex: 1; align-items: flex-start; }
+    body:is([data-view=home], [data-view=start], [data-view=link], [data-view=again], [data-view=over]) #stack::after { content: ''; flex: 1; }
+    .brand, body:is([data-view=again], [data-view=over]) #state { margin-block: 0 var(--s2); }
+  }
+
+  /* Sheets from below, with the same bar: back on the left, done on the right. */
+  dialog { border: 0; padding: 0; overflow: auto; overscroll-behavior: contain; }
+  .sheet { width: min(100%, 30rem); max-width: 100%; max-height: calc(100dvh - env(safe-area-inset-top) - var(--s5)); margin: auto auto 0;
+    border-radius: 24px 24px 0 0; background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--hair), 0 -2px 24px #0006; }
+  @media (min-width: 700px) { .sheet { margin: auto; border-radius: 24px; } }
+  .sheet::backdrop { background: #0008; }
+  .sheet > div, .sheet [data-step] { display: flex; flex-direction: column; align-items: center; gap: var(--s4); }
+  .sheet > div { padding: var(--s2) var(--s4) calc(env(safe-area-inset-bottom) + var(--s5)); }
+  .sheet [data-step] { align-self: stretch; }
+  .sheet .bar { position: sticky; z-index: 2; top: 0; margin-bottom: calc(-1 * var(--s3)); background: var(--bg); }
+  #report { scroll-margin-top: 64px; }
+  #sheet :is(h2, p) { text-align: center; }
+  #sheetName { font-size: var(--t-l); }
+  #backup p { align-self: stretch; }
+  .sheet label:not(.row) { display: flex; flex-direction: column; gap: var(--s2); width: 100%; }
+  /* “More” in a call is a sheet over the picture, the settings outside it are a page like the others. */
+  #panel > div { gap: var(--s5); }
+  #panel .bar { margin-bottom: calc(-1 * var(--s2)); }
+  #panel .title { margin-block: 0 calc(-1 * var(--s2)); }
+  #panel[data-at=call] { max-height: min(85dvh, 44rem); }
+  #panel[data-at=settings] { width: 100%; height: 100dvh; max-height: none; border-radius: 0; box-shadow: none; }
+  #panel[data-at=settings] > div { max-width: calc(30rem + 2 * var(--s4)); margin-inline: auto; padding-top: max(var(--s2), env(safe-area-inset-top)); }
+  #panel[data-at=settings] [data-call], .onecamera #devices:has(#speakerRow[hidden]) { display: none; }
+  /* One sheet, three pages: everything, the check code alone, the guide. */
+  #panel:not([data-page=main]) [data-page=main], #panel:not([data-page=code]) [data-page=code],
+  #panel:not([data-page=help]) [data-page=help] { display: none; }
+  .pad { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s4); }
+  .code { font-size: var(--t-xl); line-height: 1.2; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .rows.pad > *::before { display: none; }
+  #help h3 { font-size: var(--t-m); }
+  #help p { margin-top: calc(-1 * var(--s2)); }
+  #parts, #history { padding: 0; list-style: none; }
+  #history li { display: block; }
+  #parts li { padding: var(--s2) 0; border-bottom: 1px solid var(--hair); }
+  #parts li:last-child { border: 0; }
+  #parts p { padding-inline-start: 1.15em; color: var(--dim); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+  #reportShown { max-height: 14rem; padding: var(--s2); overflow: auto; border: 1px solid var(--line);
+    border-radius: 8px; font-size: var(--t-s); white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+  dl { display: flex; flex-direction: column; gap: var(--s1); }
+  dl div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--s4); }
   dd { margin-left: auto; font-variant-numeric: tabular-nums; }
 </style>
 <!-- Icons: Material Symbols Rounded, Copyright Google LLC, Apache License 2.0
@@ -242,6 +408,14 @@
 <symbol id="i-more" viewBox="0 -960 960 960"><path d="M240-400q-33 0-56.5-23.5T160-480q0-33 23.5-56.5T240-560q33 0 56.5 23.5T320-480q0 33-23.5 56.5T240-400Zm240 0q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm240 0q-33 0-56.5-23.5T640-480q0-33 23.5-56.5T720-560q33 0 56.5 23.5T800-480q0 33-23.5 56.5T720-400Z"/></symbol>
 <symbol id="i-end" viewBox="0 -960 960 960"><path d="M480-640q118 0 232.5 47.5T916-450q12 12 12 28t-12 28l-92 90q-11 11-25.5 12t-26.5-8l-116-88q-8-6-12-14t-4-18v-114q-38-12-78-19t-82-7q-42 0-82 7t-78 19v114q0 10-4 18t-12 14l-116 88q-12 9-26.5 8T136-304l-92-90q-12-12-12-28t12-28q88-95 203-142.5T480-640Z"/></symbol>
 <symbol id="i-lock" viewBox="0 -960 960 960"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm240-200q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9.4 5.4 8 6.8l5.2 5.2L8 17.2l1.4 1.4L16 12z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+<!-- The next four are Amsel's own. -->
+<symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11ZM3 19c.4-3.4 2.8-5 6-5s5.6 1.6 6 5M16 5a3 3 0 0 1 0 5.8M17.5 14.3c2 .6 3.2 2.2 3.5 4.7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.6 5.4 16 6.8 10.8 12l5.2 5.2-1.4 1.4L8 12z"/></symbol>
 </svg>
 <canvas id="backdrop" aria-hidden="true" hidden></canvas>
 <video id="remote" autoplay playsinline></video>
@@ -253,21 +427,29 @@
 </div>
 <p id="top" data-in="call" hidden><button type="button" id="lock" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-lock"/></svg><span id="check" data-t="check"></span></button><span id="clock">0:00</span></p>
 <p id="peek" aria-hidden="true"></p>
+<p id="theirs" role="status" data-in="call" hidden><span id="theirMic" hidden><svg aria-hidden="true"><use href="#i-mic-off"/></svg><b data-t="theirMic"></b></span><span id="theirCam" hidden><svg aria-hidden="true"><use href="#i-camera-off"/></svg><b data-t="theirCam"></b></span></p>
 <p id="mutedSign" role="img" data-label="micOff"><svg aria-hidden="true"><use href="#i-mic-off"/></svg></p>
-<section id="live" hidden>
+<section id="live" tabindex="0" aria-labelledby="liveTitle" hidden>
   <h2><span id="liveSign" aria-hidden="true">● </span><span id="liveTitle"></span></h2>
   <ul id="liveValues"></ul>
   <ol id="liveSteps"></ol>
 </section>
 <main>
   <div id="stack">
+    <header id="bar" class="bar" data-in="home start link again over contacts add" hidden>
+      <button type="button" id="back" class="text" data-in="contacts add link" hidden><svg aria-hidden="true"><use href="#i-back"/></svg><span></span></button>
+      <button type="button" id="settings" class="text right" data-in="home start link again over" data-label="settings" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+      <button type="button" id="addOpen" class="text right" data-in="contacts" data-label="addContact" hidden><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </header>
+    <h1 class="brand" data-in="home start link" hidden><svg viewBox="18 18 72 72" aria-hidden="true"><rect x="21" y="21" width="66" height="66" rx="16" fill="#ff91af"/><g transform="translate(55.8 52.5) scale(.819) translate(-56 -54)"><path d="M27 53A21.500 21.500 0 0 1 70 52C70 60 70.500 64 74 72C74.800 74.500 73 76 70.500 76.500C58 79 38 79 26.500 76.500C23.500 76 22 74 23 71.500C26 65 27 60 27 53Z" fill="#1c1b1f" stroke="#1c1b1f" stroke-width="4" stroke-linejoin="round"/><path d="M77 47.500C82 48 87.500 50.500 90.500 53.500C87.500 57 82 59 77 59Z" fill="#1c1b1f" stroke="#1c1b1f" stroke-width="4" stroke-linejoin="round"/><circle cx="57" cy="50" r="8.6" fill="#ff91af"/><circle cx="57" cy="50" r="5.85" fill="#1c1b1f"/><circle cx="59.32" cy="47.42" r="2.58" fill="#ff91af"/></g></svg>Amsel</h1>
+    <h1 id="linkTitle" class="title" data-in="link" data-t="pasteLink" hidden></h1>
     <p id="state" role="status"></p>
     <p id="hint" data-in="start" data-t="hint" hidden></p>
     <section id="card" role="alert" hidden>
       <h2><span id="cardSign" aria-hidden="true"></span><span id="cardTitle"></span></h2>
       <p id="cardText"></p>
-      <button type="button" id="cardDo"></button>
-      <button type="button" id="cardNot" class="quietly" data-t="notHelped"></button>
+      <button type="button" id="cardDo" class="pill"></button>
+      <button type="button" id="cardNot" class="text" data-t="notHelped"></button>
     </section>
     <div id="toolbox" data-in="ready connecting call" hidden>
       <div id="explain" role="status" hidden><strong id="explainTitle"></strong><p id="explainText"></p></div>
@@ -280,59 +462,203 @@
       </div>
     </div>
     <p id="tip" data-in="ready" hidden></p>
-    <input type="text" inputmode="url" id="link" data-in="link" data-label="linkField" autocomplete="off"
+    <input type="text" inputmode="url" id="link" class="field" data-in="link" data-label="linkField" autocomplete="off"
       autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" hidden>
     <button type="button" id="open" class="pill" data-in="link" data-t="open" hidden></button>
     <button type="button" id="preview" class="pill" data-in="start" data-t="preview" hidden></button>
+    <label id="exchange" data-in="ready" hidden><input type="checkbox"> <span data-t="exchange"></span></label>
     <button type="button" id="join" class="pill" data-in="ready" data-t="join" hidden></button>
     <button type="button" id="retry" class="pill" data-in="again" data-t="retry" hidden></button>
-    <button type="button" id="unsolved" data-t="notHelped" hidden></button>
+    <button type="button" id="unsolved" class="text" data-t="notHelped" hidden></button>
+    <button type="button" id="home" class="pill" data-in="again over" data-t="toStart" hidden></button>
+    <nav class="rows" data-in="home" hidden>
+      <button type="button" id="contactsOpen" class="row"><svg aria-hidden="true"><use href="#i-people"/></svg><span data-t="contacts"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button type="button" id="linkOpen" class="row"><svg aria-hidden="true"><use href="#i-link"/></svg><span data-t="pasteLink"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </nav>
+    <section id="contacts" class="screen" data-in="contacts" hidden>
+      <h1 class="title" data-t="contacts"></h1>
+      <p id="contactsNone" data-t="contactsNone" hidden></p>
+      <button type="button" id="addFirst" class="pill" data-t="addContact" hidden></button>
+      <ul id="contactList" class="rows"></ul>
+      <section id="backupGroup" class="group">
+        <h3 data-t="backup"></h3>
+        <div class="rows">
+          <button type="button" id="backupSave" class="row act" data-t="backupSave" aria-haspopup="dialog" disabled></button>
+          <button type="button" id="restore" class="row act" data-t="restoreFile" aria-haspopup="dialog"></button>
+        </div>
+        <p class="note" data-t="backupWhy"></p>
+        <input type="file" id="backupFile" hidden>
+      </section>
+      <section class="group">
+        <h3 data-t="help"></h3>
+        <div class="rows">
+          <button type="button" id="contactsHelp" class="row" aria-haspopup="dialog"><span data-t="tour"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></button>
+        </div>
+      </section>
+    </section>
+    <section id="add" class="screen" data-in="add" hidden>
+      <h1 class="title" data-t="addContact"></h1>
+      <p data-t="addText"></p>
+      <div id="viewfinder"><video id="scan" autoplay playsinline muted></video></div>
+      <p id="addWrong" class="wrong" role="alert"></p>
+      <label><span class="note" data-t="noCode"></span>
+        <input type="text" inputmode="url" id="contactLink" class="field" data-label="linkField" autocomplete="off" autocorrect="off"
+          autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>
+    </section>
+    <section id="incoming" class="screen" data-in="incoming" hidden>
+      <div id="incomingFace" class="face big" aria-hidden="true"></div>
+      <h1 id="incomingName"></h1>
+      <p id="incomingText"></p>
+      <div class="answers">
+        <button type="button" id="decline"><i><svg aria-hidden="true"><use href="#i-close"/></svg></i><span data-t="notNow"></span></button>
+        <button type="button" id="accept"><i><svg aria-hidden="true"><use href="#i-camera"/></svg></i><span data-t="accept"></span></button>
+      </div>
+    </section>
   </div>
 </main>
-<dialog id="panel" aria-labelledby="panelTitle">
+<dialog id="sheet" class="sheet" aria-labelledby="sheetName">
   <div>
-    <header><h2 id="panelTitle"></h2><button type="button" id="close" data-t="close"></button></header>
-    <p class="strong" data-page="main"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-t="code"></span></p>
-    <p id="code" class="code" data-page="main code"></p>
-    <p data-page="main code" data-t="codeText"></p>
-    <button type="button" id="checked" data-page="main code" data-t="checked"></button>
-    <button type="button" id="helpOpen" data-t="help"></button>
-    <button type="button" id="switch" data-t="switchCamera"></button>
-    <label id="speakerRow" hidden><span data-t="speaker"></span><select id="speaker"></select></label>
-    <label><input type="checkbox" id="always"><span data-t="always"></span></label>
-    <label><input type="checkbox" id="peekOn"><span data-t="peekOn"></span></label>
-    <label><span data-t="mode"></span><select id="mode"><option value="standard" data-t="standard"></option><option value="advanced" data-t="advanced"></option></select></label>
-    <button type="button" id="again" data-t="tour"></button>
-    <p data-t="encryption"></p>
-    <details>
-    <summary data-t="values"></summary>
-    <dl>
-      <div><dt data-t="size"></dt><dd id="size"></dd></div>
-      <div><dt data-t="rate"></dt><dd id="rate"></dd></div>
-      <div><dt data-t="kbit"></dt><dd id="kbit"></dd></div>
-      <div><dt data-t="delay"></dt><dd id="delay"></dd></div>
-      <div><dt data-t="loss"></dt><dd id="loss"></dd></div>
-      <div><dt data-t="path"></dt><dd id="path"></dd></div>
-    </dl>
-    </details>
-    <section id="help" data-page="help"></section>
-    <button type="button" id="helpBack" data-page="help" data-t="back"></button>
-    <details>
-    <summary data-t="parts"></summary>
-    <ul id="parts"></ul>
-    </details>
-    <details>
-    <summary data-t="history"></summary>
-    <ol id="history"></ol>
-    </details>
-    <details id="report">
-    <summary data-t="report"></summary>
-    <p data-t="reportText"></p>
-    <pre id="reportShown" tabindex="0"></pre>
-    <button type="button" id="send" data-t="send"></button>
-    <button type="button" id="share"></button>
-    <p id="sent" role="status"></p>
-    </details>
+    <header class="bar">
+      <button type="button" id="sheetClose" class="text right"></button>
+    </header>
+    <div id="sheetFace" class="face big" aria-hidden="true"></div>
+    <h2 id="sheetName"></h2>
+    <p id="sheetWrong" class="wrong" role="alert"></p>
+    <div data-step="main">
+      <p id="sheetLast" class="dim"></p>
+      <button type="button" id="callVideo" class="pill" data-t="callNow"></button>
+      <div class="rows">
+        <button type="button" id="callSound" class="row act" data-t="callSound"></button>
+        <button type="button" id="edit" class="row act" data-t="edit"></button>
+      </div>
+      <div class="rows"><button type="button" id="remove" class="row red" data-t="remove"></button></div>
+    </div>
+    <div data-step="edit">
+      <label><span class="note" data-t="newName"></span><input type="text" id="newName" class="field" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
+      <button type="button" id="keepName" class="pill" data-t="keepName"></button>
+    </div>
+    <div data-step="remove">
+      <p id="removeText"></p>
+      <button type="button" id="removeNow" class="pill danger" data-t="remove"></button>
+      <button type="button" id="keep" class="pill quiet-one" data-t="cancel"></button>
+    </div>
+  </div>
+</dialog>
+<dialog id="backup" class="sheet" aria-labelledby="backupTitle">
+  <div>
+    <header class="bar"><button type="button" id="backupClose" class="text right"></button></header>
+    <h2 id="backupTitle" class="title"></h2>
+    <p id="backupWrong" class="wrong" role="alert"></p>
+    <form data-step="save" novalidate hidden>
+      <p data-t="passwordNew"></p>
+      <label><span class="note" data-t="password"></span><input type="password" id="passwordNew" class="field" autocomplete="new-password"></label>
+      <label><span class="note" data-t="passwordAgain"></span><input type="password" id="passwordAgain" class="field" autocomplete="new-password"></label>
+      <button class="pill" data-t="lockBackup"></button>
+    </form>
+    <div data-step="ready" hidden>
+      <p data-t="backupReady"></p>
+      <button type="button" id="fileSave" class="pill" data-t="fileSave"></button>
+    </div>
+    <div data-step="other">
+      <button type="button" id="otherFile" class="pill" data-t="otherFile"></button>
+    </div>
+    <form data-step="open" novalidate hidden>
+      <p id="fileName" class="dim"></p>
+      <label><span class="note" data-t="password"></span><input type="password" id="passwordOpen" class="field" autocomplete="current-password"></label>
+      <button class="pill" data-t="restore"></button>
+    </form>
+    <div data-step="replace" hidden>
+      <p id="replaceText"></p>
+      <button type="button" id="replaceNow" class="pill danger" data-t="replace"></button>
+      <button type="button" id="replaceNot" class="pill quiet-one" data-t="cancel"></button>
+    </div>
+    <div data-step="done" hidden>
+      <p id="restored" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<dialog id="panel" class="sheet" aria-labelledby="panelTitle">
+  <div>
+    <header class="bar">
+      <button type="button" id="pageBack" class="text"><svg aria-hidden="true"><use href="#i-back"/></svg><span></span></button>
+      <button type="button" id="close" class="text right" data-t="done"></button>
+    </header>
+    <h2 id="panelTitle" class="title"></h2>
+    <div class="rows" data-page="main" data-call>
+      <button type="button" id="codeOpen" class="row"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-t="code"></span><span id="codeRow" class="value"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <section class="group" data-page="code">
+      <div class="rows pad">
+        <p id="code" class="code"></p>
+        <p data-t="codeText"></p>
+        <button type="button" id="checked" class="pill" data-t="checked"></button>
+      </div>
+      <p class="note" data-t="encryption"></p>
+    </section>
+    <section id="devices" class="group" data-page="main" data-call>
+      <h3 data-t="devices"></h3>
+      <div class="rows">
+        <button type="button" id="switch" class="row act" data-t="switchCamera"></button>
+        <label id="speakerRow" class="row" hidden><span data-t="speaker"></span><select id="speaker"></select></label>
+      </div>
+    </section>
+    <section class="group" data-page="main">
+      <h3 data-t="inCall"></h3>
+      <div class="rows">
+        <label class="row"><span data-t="always"></span><input type="checkbox" role="switch" class="switch" id="always"></label>
+        <label class="row"><span data-t="peekOn"></span><input type="checkbox" role="switch" class="switch" id="peekOn"></label>
+        <label class="row"><span data-t="mode"></span><select id="mode"><option value="standard" data-t="standard"></option><option value="advanced" data-t="advanced"></option></select></label>
+      </div>
+    </section>
+    <section class="group" data-page="main">
+      <h3 data-t="look"></h3>
+      <div class="rows">
+        <label class="row"><span data-t="colours"></span><select id="colours"><option value="system" data-t="asSystem"></option><option value="light" data-t="light"></option><option value="dark" data-t="dark"></option></select></label>
+        <label class="row"><span><span data-t="black"></span><small data-t="blackWhy"></small></span><input type="checkbox" role="switch" class="switch" id="black"></label>
+      </div>
+    </section>
+    <section class="group" data-page="main">
+      <h3 data-t="help"></h3>
+      <div class="rows">
+        <button type="button" id="helpOpen" class="row"><span data-t="guide"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button type="button" id="again" class="row"><span data-t="tour"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <details id="report">
+        <summary class="row"><span data-t="report"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <div class="inside">
+          <p class="note" data-t="reportText"></p>
+          <pre id="reportShown" tabindex="0"></pre>
+          <button type="button" id="send" class="pill" data-t="send"></button>
+          <button type="button" id="share" class="pill quiet-one"></button>
+          <p id="sent" role="status"></p>
+        </div>
+        </details>
+      </div>
+    </section>
+    <section class="group" data-page="main" data-call>
+      <h3 data-t="thisCall"></h3>
+      <div class="rows">
+        <details>
+        <summary class="row"><span data-t="values"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <dl class="inside">
+          <div><dt data-t="size"></dt><dd id="size"></dd></div>
+          <div><dt data-t="rate"></dt><dd id="rate"></dd></div>
+          <div><dt data-t="kbit"></dt><dd id="kbit"></dd></div>
+          <div><dt data-t="delay"></dt><dd id="delay"></dd></div>
+          <div><dt data-t="loss"></dt><dd id="loss"></dd></div>
+          <div><dt data-t="path"></dt><dd id="path"></dd></div>
+        </dl>
+        </details>
+        <details>
+        <summary class="row"><span data-t="parts"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <div class="inside"><ul id="parts"></ul></div>
+        </details>
+        <details>
+        <summary class="row"><span data-t="history"></span><svg class="next" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <div class="inside"><ol id="history"></ol></div>
+        </details>
+      </div>
+    </section>
+    <section id="help" class="rows pad" data-page="help"></section>
   </div>
 </dialog>
 <dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
@@ -352,23 +678,49 @@ const TEXTS = {
     start: 'You are invited to a video call.',
     paste: 'Paste the link you were sent.', linkField: 'Link', open: 'Open link',
     hint: 'Your browser will ask for camera and microphone. The other side sees and hears you only once you join.',
+    hintNetwork: 'It may also ask for access to your local network: that is for calls in the same Wi-Fi.',
     preview: 'Start preview', join: 'Join',
+    exchange: 'Exchange call reports (no picture, sound or addresses)',
     leave: 'Hang up', retry: 'Try again',
     ready: 'This is how the other side sees you.',
     camOffReady: 'Your camera is off. The other side will only hear you.',
     readySound: 'No camera was found. The other side will only hear you.',
     connecting: 'Connecting\u00a0…', connected: 'Connected.',
+    waiting: 'Wait until the call is accepted\u00a0…',
+    declined: 'The call was not accepted. For another call, ask for a new link.',
     interrupted: 'Connection interrupted. Trying to reconnect\u00a0…',
     ended: 'The call has ended. For another call, ask for a new link.',
     calls: '{name} is calling you.',
     late: '{name} called you at {time}. If nobody is there any more, ask for a new call.',
     ring: 'This notification no longer opens a call. Ask for a new call.',
+    contacts: 'Contacts', contactsNone: 'No contacts yet.', addContact: 'Add contact',
+    pasteLink: 'Paste link', addText: 'The other person runs “amsel contact add” on their computer, or taps “Add contact” in the Android app, and gets a code. Hold the iPhone in front of it.',
+    noCode: 'No code to see? Have the link sent to you.', noCamera: 'The camera is off or blocked. Paste the link instead.',
+    addMuted: 'Without notifications nobody can call you here. Allow them for Amsel in the settings of the phone, then try again.',
+    addSilent: 'The computer does not answer. “amsel contact add” has to be running there.',
+    pairHere: 'This link adds a contact. Copy it, open Amsel from the home screen, tap “Contacts”, then “+”, and paste it there.',
+    addBroken: 'This link does not add a contact. Ask for a new one.',
+    addOld: 'This link comes from another version of Amsel. Update Amsel on the computer and ask for a new one.',
+    pasteContact: 'Paste link', cancel: 'Cancel', accept: 'Accept', notNow: 'Not now', isCalling: 'is calling you',
+    wasCalling: 'called you at {time}. If nobody is there any more, ask for a new call.',
+    callNow: 'Call', callSound: 'Call with sound only', edit: 'Rename', newName: 'Name', keepName: 'Save name',
+    remove: 'Remove', removeAsk: 'Remove {name}? To call again you have to add each other anew.',
+    lastIn: 'called you {when}', lastOut: 'last call {when}', lastNone: 'no call yet',
+    todayRow: 'Today, {time}', yesterdayRow: 'Yesterday, {time}', dayRow: '{date}, {time}', neverRow: 'No call yet',
+    callName: 'Call {name}', toStart: 'To the start page', settings: 'Settings', look: 'Appearance', colours: 'Mode', asSystem: 'Like the system',
+    light: 'Light', dark: 'Dark', black: 'Pure black', blackWhy: 'In dark mode, saves power on OLED screens', inCall: 'In the call', devices: 'Devices',
+    thisCall: 'This call', guide: 'Guide', otherFile: 'Choose another file',
+    today: 'today at {time}', yesterday: 'yesterday at {time}', onDay: 'on {date} at {time}',
+    offline: 'You are offline. Connect to the internet and call again.',
+    noCall: 'The call did not start. Try again.', noChange: 'That did not work. Try again.',
+    endedContact: 'The call has ended.',
     codec: 'This browser does not offer H.264 video.',
     blockedApple: 'If no question appears: tap the symbol next to the address, choose “Website Settings” and allow both.',
     blockedApp: 'If no question appears: close Amsel completely and open it again.',
     lostMic: 'The microphone could not be switched on again. Hang up and ask for a new link.',
     lostMicReady: 'The microphone could not be switched on again. Close this page and open the link again.',
     mic: 'Microphone', muted: 'Muted', micOff: 'Your microphone is off.',
+    theirMic: 'The other side’s microphone is off.', theirCam: 'The other side’s camera is off.',
     camera: 'Camera', cameraShut: 'Camera off', camOff: 'Your camera is off.', flip: 'Flip',
     more: 'More', close: 'Close', code: 'Check code',
     codeText: 'Read the digits to each other. If they are the same on both sides, nobody listens in on the way. If they differ, hang up.',
@@ -407,6 +759,20 @@ const TEXTS = {
     tour3Title: 'Check and help',
     tour3: 'At the top, next to the lock, it says “Check”. Tap it and read the digits to each other: then you know nobody listens in. Under “More” you find the help and everything else.',
     step: '{n} of {all}', next: 'Next', done: 'Done',
+    tour4Title: 'Your contacts',
+    tour4: 'Tap the camera next to a name to call, or the name for more. The iPhone may delete what a web app stores, so save a backup here now and then.',
+    backup: 'Backup', backupWhy: 'The iPhone may delete what a web app stores. A backup brings your contacts back.',
+    backupSave: 'Save a backup', restoreFile: 'Restore from a file', restore: 'Restore',
+    passwordNew: 'This password locks the file. Use at least 12 characters. Without it nobody can open the file, not even you.',
+    password: 'Password', passwordAgain: 'Password again', passwordShort: 'The password needs at least 12 characters.',
+    passwordDiffers: 'The two passwords are not the same.', lockBackup: 'Encrypt the backup',
+    backupReady: 'The backup is ready. Keep it outside Amsel, for example in the Files app.', fileSave: 'Save the file',
+    replaceAsk: 'Already in your list: {names}. The entries from the file replace them.', replace: 'Replace',
+    restored: 'Contacts restored: {n}. If one of them can no longer ring you, add each other again.',
+    backupForeign: 'This is not a backup of Amsel contacts.',
+    backupVersion: 'This backup comes from another version of Amsel, which this one cannot read.',
+    backupDamaged: 'This backup is damaged. Take another copy of it.',
+    backupPassword: 'Wrong password, or the file is damaged.',
     stillOn: 'The call goes on. To end it, tap “Hang up”.',
     check: 'Check', checked: 'Checked, the digits match', help: 'Help', back: 'Back',
     peek: 'Tap the picture for the buttons', peekHover: 'Move the pointer for the buttons',
@@ -422,30 +788,57 @@ const TEXTS = {
       ['No connection, or it stutters', 'Switch between Wi-Fi and mobile data, or move closer to your router. Switching your picture off with the “Camera” button needs much less data. If nothing helps, ask for a new link.'],
       ['Camera or microphone blocked', 'Open the settings for this website in your browser (for that, tap the small sign next to the web address, at the top or bottom of the screen), allow camera and microphone and tap “Try again”. Close other apps that use the camera.'],
       ['Calling again', 'A link is meant for one call. For another call, ask for a new link.'],
-      ['What is stored, who knows what?', 'Picture and sound are encrypted from your device to the other one, so nobody on the way can watch or listen. The network providers still see who calls whom, when, and how much data flows. This page only remembers on your device that you saw the short introduction, and what you chose for the two boxes about the buttons.'],
+      ['What is stored, who knows what?', 'Picture and sound are encrypted from your device to the other one, so nobody on the way can watch or listen. The network providers still see who calls whom, when, and how much data flows. This page only remembers on your device that you saw the short introduction, and what you chose under “In the call” and “Appearance”.'],
     ],
   },
   de: {
     start: 'Du bist zu einem Videoanruf eingeladen.',
     paste: 'Füge den Link ein, den du bekommen hast.', linkField: 'Link', open: 'Link öffnen',
     hint: 'Der Browser fragt gleich nach Kamera und Mikrofon. Die andere Seite sieht und hört dich erst, wenn du beitrittst.',
+    hintNetwork: 'Vielleicht fragt er auch nach dem Zugriff auf dein lokales Netzwerk: Das ist für Anrufe im selben WLAN.',
     preview: 'Vorschau starten', join: 'Beitreten',
+    exchange: 'Anrufberichte austauschen (ohne Bild, Ton, Adressen)',
     leave: 'Auflegen', retry: 'Noch einmal versuchen',
     ready: 'So sieht dich die andere Seite.',
     camOffReady: 'Deine Kamera ist aus. Die andere Seite hört dich nur.',
     readySound: 'Es wurde keine Kamera gefunden. Die andere Seite hört dich nur.',
     connecting: 'Verbindung wird aufgebaut\u00a0…', connected: 'Verbunden.',
+    waiting: 'Warte, bis der Anruf angenommen wird\u00a0…',
+    declined: 'Der Anruf wurde nicht angenommen. Für einen neuen Anruf brauchst du einen neuen Link.',
     interrupted: 'Verbindung unterbrochen. Ich verbinde neu\u00a0…',
     ended: 'Der Anruf ist beendet. Für einen neuen Anruf brauchst du einen neuen Link.',
     calls: '{name} ruft dich an.',
     late: '{name} hat dich um {time} angerufen. Ist niemand mehr da, bitte um einen neuen Anruf.',
     ring: 'Diese Mitteilung öffnet keinen Anruf mehr. Bitte um einen neuen Anruf.',
+    contacts: 'Kontakte', contactsNone: 'Noch keine Kontakte.', addContact: 'Kontakt hinzufügen',
+    pasteLink: 'Link einfügen', addText: 'Die andere Person startet am Rechner „amsel contact add“ oder tippt in der Android-App auf „Kontakt hinzufügen“ und bekommt einen Code. Halte das iPhone davor.',
+    noCode: 'Kein Code zu sehen? Lass dir den Link schicken.', noCamera: 'Die Kamera ist aus oder gesperrt. Füge den Link ein.',
+    addMuted: 'Ohne Mitteilungen kann dich hier niemand anrufen. Erlaube sie für Amsel in den Einstellungen des Telefons und versuche es noch einmal.',
+    addSilent: 'Der Rechner antwortet nicht. Dort muss „amsel contact add“ laufen.',
+    pairHere: 'Dieser Link fügt einen Kontakt hinzu. Kopiere ihn, öffne Amsel vom Startbildschirm, tippe auf „Kontakte“, dann auf „+“, und füge ihn dort ein.',
+    addBroken: 'Mit diesem Link kommt kein Kontakt dazu. Bitte um einen neuen.',
+    addOld: 'Dieser Link stammt von einer anderen Version von Amsel. Aktualisiere Amsel am Rechner und bitte um einen neuen.',
+    pasteContact: 'Link einfügen', cancel: 'Abbrechen', accept: 'Annehmen', notNow: 'Nicht jetzt', isCalling: 'ruft dich an',
+    wasCalling: 'hat dich um {time} angerufen. Ist niemand mehr da, bitte um einen neuen Anruf.',
+    callNow: 'Anrufen', callSound: 'Nur mit Ton anrufen', edit: 'Umbenennen', newName: 'Name',
+    keepName: 'Namen speichern',
+    remove: 'Entfernen', removeAsk: '{name} entfernen? Für neue Anrufe müsst ihr euch neu hinzufügen.',
+    lastIn: 'hat dich {when} angerufen', lastOut: 'zuletzt {when}', lastNone: 'noch kein Anruf',
+    todayRow: 'Heute, {time}', yesterdayRow: 'Gestern, {time}', dayRow: '{date}, {time}', neverRow: 'Noch kein Anruf',
+    callName: '{name} anrufen', toStart: 'Zur Startseite', settings: 'Einstellungen', look: 'Aussehen', colours: 'Modus', asSystem: 'Wie das System',
+    light: 'Hell', dark: 'Dunkel', black: 'Reines Schwarz', blackWhy: 'Im dunklen Modus, spart Strom auf OLED', inCall: 'Im Anruf', devices: 'Geräte',
+    thisCall: 'Dieser Anruf', guide: 'Anleitung', otherFile: 'Andere Datei wählen',
+    today: 'heute um {time}', yesterday: 'gestern um {time}', onDay: 'am {date} um {time}',
+    offline: 'Du bist offline. Verbinde dich mit dem Internet und rufe noch einmal an.',
+    noCall: 'Der Anruf kam nicht zustande. Versuche es noch einmal.', noChange: 'Das hat nicht geklappt. Versuche es noch einmal.',
+    endedContact: 'Der Anruf ist beendet.',
     codec: 'Dieser Browser bietet kein H.264-Video an.',
     blockedApple: 'Kommt keine Frage: Tippe auf das Symbol neben der Adresse, wähle „Website-Einstellungen“ und erlaube beides.',
     blockedApp: 'Kommt keine Frage: Schließe Amsel ganz und öffne es noch einmal.',
     lostMic: 'Das Mikrofon ließ sich nicht wieder einschalten. Lege auf und bitte um einen neuen Link.',
     lostMicReady: 'Das Mikrofon ließ sich nicht wieder einschalten. Schließe die Seite und öffne den Link noch einmal.',
     mic: 'Mikrofon', muted: 'Stumm', micOff: 'Dein Mikrofon ist aus.',
+    theirMic: 'Das Mikrofon der Gegenseite ist aus.', theirCam: 'Die Kamera der Gegenseite ist aus.',
     camera: 'Kamera', cameraShut: 'Kamera aus', camOff: 'Deine Kamera ist aus.', flip: 'Drehen',
     more: 'Mehr', close: 'Schließen', code: 'Prüfcode',
     codeText: 'Lest euch die Ziffern vor. Sind sie auf beiden Seiten gleich, hört unterwegs niemand mit. Sind sie verschieden, legt auf.',
@@ -484,6 +877,20 @@ const TEXTS = {
     tour3Title: 'Prüfen und Hilfe',
     tour3: 'Oben neben dem Schloss steht „Prüfen“. Tippe darauf und lest euch die Ziffern vor: Dann wisst ihr, dass niemand mithört. Unter „Mehr“ findest du die Hilfe und alles Weitere.',
     step: '{n} von {all}', next: 'Weiter', done: 'Fertig',
+    tour4Title: 'Deine Kontakte',
+    tour4: 'Tippe neben einem Namen auf die Kamera, um anzurufen, oder auf den Namen für mehr. Das iPhone löscht unter Umständen, was eine Web-App speichert: Speichere hier ab und zu eine Sicherung.',
+    backup: 'Sicherung', backupWhy: 'Das iPhone löscht unter Umständen, was eine Web-App speichert. Eine Sicherung bringt deine Kontakte zurück.',
+    backupSave: 'Sicherung speichern', restoreFile: 'Aus Datei wiederherstellen', restore: 'Wiederherstellen',
+    passwordNew: 'Dieses Kennwort verschließt die Datei. Nimm mindestens 12 Zeichen. Ohne das Kennwort kann niemand die Datei öffnen, auch du nicht.',
+    password: 'Kennwort', passwordAgain: 'Kennwort noch einmal', passwordShort: 'Das Kennwort braucht mindestens 12 Zeichen.',
+    passwordDiffers: 'Die beiden Kennwörter sind nicht gleich.', lockBackup: 'Sicherung verschlüsseln',
+    backupReady: 'Die Sicherung ist fertig. Bewahre sie außerhalb von Amsel auf, zum Beispiel in der App „Dateien“.', fileSave: 'Datei speichern',
+    replaceAsk: 'Schon in deiner Liste: {names}. Die Einträge aus der Datei ersetzen sie.', replace: 'Ersetzen',
+    restored: 'Wiederhergestellte Kontakte: {n}. Kann dich einer nicht mehr anklingeln, fügt euch neu hinzu.',
+    backupForeign: 'Das ist keine Sicherung von Amsel-Kontakten.',
+    backupVersion: 'Diese Sicherung stammt aus einer anderen Version von Amsel, die diese hier nicht lesen kann.',
+    backupDamaged: 'Diese Sicherung ist beschädigt. Nimm eine andere Kopie davon.',
+    backupPassword: 'Falsches Kennwort, oder die Datei ist beschädigt.',
     stillOn: 'Der Anruf läuft weiter. Zum Beenden tippe auf „Auflegen“.',
     check: 'Prüfen', checked: 'Geprüft, die Ziffern sind gleich', help: 'Hilfe', back: 'Zurück',
     peek: 'Tippe auf das Bild für die Knöpfe', peekHover: 'Bewege den Zeiger für die Knöpfe',
@@ -499,7 +906,7 @@ const TEXTS = {
       ['Keine Verbindung, oder es ruckelt', 'Wechsle zwischen WLAN und Mobilfunk oder geh näher an den Router. Schaltest du mit dem Knopf „Kamera“ dein Bild aus, werden viel weniger Daten gebraucht. Hilft nichts, bitte um einen neuen Link.'],
       ['Kamera oder Mikrofon gesperrt', 'Öffne im Browser die Einstellungen dieser Website (tippe dafür auf das kleine Zeichen neben der Internetadresse, oben oder unten am Bildschirm), erlaube Kamera und Mikrofon und tippe auf „Noch einmal versuchen“. Beende andere Apps, die die Kamera benutzen.'],
       ['Noch einmal anrufen', 'Ein Link ist für einen Anruf gedacht. Für den nächsten bitte um einen neuen Link.'],
-      ['Was wird gespeichert, wer erfährt was?', 'Bild und Ton sind von deinem Gerät bis zum anderen verschlüsselt, unterwegs kann sie also niemand ansehen oder anhören. Die Anbieter des Netzes sehen trotzdem, wer wann mit wem spricht und wie viele Daten fließen. Diese Seite merkt sich nur auf deinem Gerät, dass du die kurze Erklärung am Anfang gesehen hast, und was du bei „Knöpfe immer zeigen“ und beim Hinweis gewählt hast.'],
+      ['Was wird gespeichert, wer erfährt was?', 'Bild und Ton sind von deinem Gerät bis zum anderen verschlüsselt, unterwegs kann sie also niemand ansehen oder anhören. Die Anbieter des Netzes sehen trotzdem, wer wann mit wem spricht und wie viele Daten fließen. Diese Seite merkt sich nur auf deinem Gerät, dass du die kurze Erklärung am Anfang gesehen hast, und was du unter „Im Anruf“ und „Aussehen“ gewählt hast.'],
     ],
   },
 };
@@ -508,8 +915,8 @@ const T = TEXTS[LANG];
 // The rules of core/troubles.json, written by tools/build-troubles.py. Do not edit them here.
 const RULES = {
 memory: 600, quiet: 60,
-values: ["path", "camera", "microphone", "output", "picture_in", "picture_out", "online", "visible", "battery", "limited_by", "height_out", "fps_out", "height_in", "fps_in", "kbit_out", "kbit_in", "rtt_ms", "loss_out", "loss_in", "gaps", "estimate_kbit", "refused", "decoder", "audio_delay_ms", "way", "router", "server", "stun", "trouble", "step", "do", "helped", "reason", "encoder", "browser", "browser_version", "system"],
-words: ["advise", "android", "ask-keyframe", "avdec_h264", "battery-low", "black", "blocked", "broken", "busy", "call-lost", "camera-black", "camera-blocked", "camera-busy", "camera-dark", "camera-frozen", "camera-gone", "camera-none", "camera-stopped", "chrome", "computer", "connected", "dark", "decoder-failed", "default-speaker", "delay", "device-busy", "devices-blocked", "devices-busy", "devices-none", "down", "edge", "encoder-stuck", "ended", "failed", "firefox", "found", "framed", "frozen", "gone", "guest", "hangup", "host", "insecure", "internet-v4", "internet-v6", "interrupted", "ios", "keyframe", "keys-refused", "link-broken", "link-old", "linux", "local", "loss", "loss-out", "lost", "low", "macos", "microphone-gone", "microphone-silent", "microphone-stopped", "moving", "network", "network-narrow", "never", "no-answer", "nobody-heard", "none", "off", "offline", "ok", "old", "on", "openh264dec", "openh264enc", "other", "outdated", "over", "page-framed", "page-insecure", "page-outdated", "page-unsupported", "pcp", "picture-small", "picture-stuck", "play", "reconnect", "refused", "relay", "reopen-camera", "reopen-microphone", "restart-picture", "safari", "signal", "silent", "sound-blocked", "sound-gaps", "speaker-gone", "stopped", "stuck", "try", "unconfirmed", "unheard", "unsupported", "up", "upnp", "vah264dec", "vah264enc", "vah264lpenc", "wait-for-guest", "waiting", "windows", "wrong-secret", "x264enc"],
+values: ["path", "camera", "microphone", "output", "picture_in", "picture_out", "online", "visible", "battery", "limited_by", "height_out", "fps_out", "height_in", "fps_in", "kbit_out", "kbit_in", "rtt_ms", "loss_out", "loss_in", "gaps", "estimate_kbit", "refused", "decoder", "audio_delay_ms", "way", "interface", "vpn", "network", "router", "server", "stun", "trouble", "step", "do", "helped", "reason", "encoder", "browser", "browser_version", "system", "echo", "overdriven", "microphone_choice", "speaker_choice", "sound_system"],
+words: ["advise", "android", "ask-keyframe", "avdec_h264", "battery-low", "black", "blocked", "broken", "busy", "call-lost", "camera-black", "camera-blocked", "camera-busy", "camera-dark", "camera-frozen", "camera-gone", "camera-none", "camera-stopped", "changed", "chrome", "closed", "computer", "connected", "dark", "decoder-failed", "default-speaker", "delay", "device-busy", "devices-blocked", "devices-busy", "devices-none", "down", "echo-heard", "edge", "encoder-stuck", "ended", "failed", "firefox", "found", "framed", "frozen", "gone", "guest", "hangup", "host", "insecure", "internet-v4", "internet-v6", "interrupted", "ios", "keyframe", "keys-refused", "lan", "link-broken", "link-old", "link-outdated", "linux", "local", "loss", "loss-out", "lost", "low", "macos", "microphone-gone", "microphone-other", "microphone-overdriven", "microphone-silent", "microphone-stopped", "mobile", "moving", "network", "network-changed", "network-narrow", "never", "no-answer", "nobody-heard", "none", "off", "offline", "ok", "old", "on", "openh264dec", "openh264enc", "other", "outdated", "over", "page-framed", "page-insecure", "page-outdated", "page-unsupported", "pcp", "picture-small", "picture-stuck", "play", "reconnect", "refused", "relay", "reopen-camera", "reopen-microphone", "restart-picture", "safari", "same", "signal", "silent", "sound-blocked", "sound-gaps", "sound-lost", "speaker-gone", "speaker-other", "stopped", "stuck", "try", "tunnel", "udp-blocked", "unconfirmed", "unheard", "unsupported", "up", "upnp", "vah264dec", "vah264enc", "vah264lpenc", "vpn-closed", "vpn-unheard", "wait-for-guest", "waiting", "windows", "wlan", "wrong-secret", "x264enc"],
 rules: [
 {"id": "keys-refused", "level": "stop", "when": [["keys", "=", "refused"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": null, "en": ["The encryption could not be confirmed, so the call did not start.", "Ask for a new link.", "The key agreement failed: another link, a changed message, or someone in between. This is never skipped.", ""], "de": ["Die Verschlüsselung ließ sich nicht bestätigen, deshalb hat der Anruf nicht begonnen.", "Bitte um einen neuen Link.", "Die Schlüsselvereinbarung ist gescheitert: anderer Link, veränderte Nachricht oder jemand dazwischen. Das wird nie übergangen.", ""]},
 {"id": "page-framed", "level": "stop", "when": [["page", "=", "framed"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": null, "en": ["Open this link in its own tab to join.", "", "The page runs inside another page, which could trick the guest.", ""], "de": ["Öffne den Link in einem eigenen Tab, um beizutreten.", "", "Die Seite läuft in einer anderen Seite, die den Gast täuschen könnte.", ""]},
@@ -521,7 +928,8 @@ rules: [
 {"id": "devices-blocked", "level": "stop", "when": [["devices", "=", "blocked"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": "retry", "en": ["Camera and microphone are blocked.", "Tap “Try again” and allow them.", "getUserMedia: NotAllowedError.", "Try again"], "de": ["Kamera und Mikrofon sind gesperrt.", "Tippe auf „Noch einmal versuchen“ und erlaube beides.", "getUserMedia: NotAllowedError.", "Noch einmal versuchen"]},
 {"id": "devices-none", "level": "stop", "when": [["devices", "=", "none"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": "retry", "en": ["No microphone was found.", "Connect one and try again.", "getUserMedia: NotFoundError or OverconstrainedError.", "Try again"], "de": ["Es wurde kein Mikrofon gefunden.", "Schließe eines an und versuche es noch einmal.", "getUserMedia: NotFoundError oder OverconstrainedError.", "Noch einmal versuchen"]},
 {"id": "devices-busy", "level": "stop", "when": [["devices", "=", "busy"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": "retry", "en": ["Another app is using the camera or microphone.", "Close it and try again.", "getUserMedia: NotReadableError or AbortError.", "Try again"], "de": ["Eine andere App benutzt Kamera oder Mikrofon.", "Beende sie und versuche es noch einmal.", "getUserMedia: NotReadableError oder AbortError.", "Noch einmal versuchen"]},
-{"id": "no-answer", "level": "stop", "when": [["path", "=", "never"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": "retry", "en": ["No connection.", "The link may have expired, or this network blocks calls. Ask for a new link or switch between Wi-Fi and mobile data. If that does not help, the other person can set up a server which helps: in Amsel, under “amsel relay”.", "No address of the link answered within 20 seconds, 30 with a server of the caller: link used up, program closed, or a firewall or router drops UDP.", "Try again"], "de": ["Keine Verbindung.", "Vielleicht ist der Link abgelaufen, oder dieses Netz sperrt Anrufe. Bitte um einen neuen Link oder wechsle zwischen WLAN und Mobilfunk. Hilft das nicht, kann die andere Person einen Vermittler einrichten: in Amsel mit „amsel relay“.", "Keine Adresse des Links hat in 20 Sekunden geantwortet, mit einem Vermittler in 30: Link verbraucht, Programm beendet, oder eine Firewall oder ein Router verwirft UDP.", "Noch einmal versuchen"]},
+{"id": "udp-blocked", "level": "stop", "when": [["path", "=", "blocked"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": "retry", "en": ["No connection: the browser hides its network address.", "Its setting “WebRTC IP handling policy” or an extension may forbid the call. Change it, or open the link in another browser or in the Amsel app for Android. If that does not help, the link may have expired, or this network blocks calls: ask for a new link.", "The browser offered no address of its own and nothing answered. Probably its policy “Disable non-proxied UDP” or an extension; a policy which only hides the address looks the same with an expired link.", "Try again"], "de": ["Keine Verbindung: Der Browser hält seine Netzadresse zurück.", "Vielleicht verbietet seine Einstellung „WebRTC IP handling policy“ oder eine Erweiterung den Anruf. Ändere sie, oder öffne den Link in einem anderen Browser oder in der Amsel-App für Android. Hilft das nicht, ist vielleicht der Link abgelaufen, oder dieses Netz sperrt Anrufe: Bitte um einen neuen Link.", "Der Browser hat keine eigene Adresse angeboten, und nichts hat geantwortet. Vermutlich seine Vorgabe „Disable non-proxied UDP“ oder eine Erweiterung; eine Vorgabe, die nur die Adresse verbirgt, sieht bei abgelaufenem Link genauso aus.", "Noch einmal versuchen"]},
+{"id": "no-answer", "level": "stop", "when": [["path", "=", "never"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": "retry", "en": ["No connection.", "The link may have expired, this network blocks calls, or the firewall of the other person keeps you out. Ask for a new link or switch between Wi-Fi and mobile data. If that does not help, the other person can let you in with Amsel on a computer: “amsel firewall allow” opens the firewall, “amsel relay” adds a server which helps.", "No address of the link answered in time (20 seconds, 30 with a server of the caller, longer while the browser may ask about the local network): link used up, program closed, or a firewall or router drops UDP.", "Try again"], "de": ["Keine Verbindung.", "Vielleicht ist der Link abgelaufen, dieses Netz sperrt Anrufe oder die Firewall der anderen Person lässt dich nicht herein. Bitte um einen neuen Link oder wechsle zwischen WLAN und Mobilfunk. Hilft das nicht, kann dich die andere Person mit Amsel am Computer hereinlassen: „amsel firewall allow“ öffnet die Firewall, „amsel relay“ richtet einen Vermittler ein.", "Keine Adresse des Links hat rechtzeitig geantwortet (20 Sekunden, mit einem Vermittler 30, länger, solange der Browser nach dem lokalen Netzwerk fragen kann): Link verbraucht, Programm beendet, oder eine Firewall oder ein Router verwirft UDP.", "Noch einmal versuchen"]},
 {"id": "call-lost", "level": "stop", "when": [["path", "=", "lost"]], "hold": 0, "clear": 0, "fresh": false, "try": [], "button": null, "en": ["The connection was lost.", "For another call, ask for a new link.", "Nothing arrived for 30 seconds.", ""], "de": ["Die Verbindung ist abgerissen.", "Für einen neuen Anruf brauchst du einen neuen Link.", "30 Sekunden lang kam nichts an.", ""]},
 {"id": "offline", "level": "card", "when": [["online", "=", false], ["path", "=", "down"]], "hold": 2, "clear": 0, "fresh": false, "try": [], "button": null, "en": ["You are not connected to the internet.", "Turn on Wi-Fi or mobile data. The call then goes on by itself.", "The device reports no network.", ""], "de": ["Du bist nicht mit dem Internet verbunden.", "Schalte WLAN oder Mobilfunk ein. Der Anruf geht dann von selbst weiter.", "Das Gerät meldet kein Netz.", ""]},
 {"id": "interrupted", "level": "card", "when": [["path", "=", "down"]], "hold": 3, "clear": 0, "fresh": true, "try": [{"do": "reconnect", "wait": 8, "most": 3}], "button": null, "en": ["The connection is interrupted.", "Move closer to the Wi-Fi router, or switch between Wi-Fi and mobile data.", "Nothing arrives from the other side. The guest page opens a second connection; the call ends after 30 seconds.", ""], "de": ["Die Verbindung ist unterbrochen.", "Geh näher an den WLAN-Router oder wechsle zwischen WLAN und Mobilfunk.", "Von der anderen Seite kommt nichts an. Die Gastseite öffnet eine zweite Verbindung; nach 30 Sekunden endet der Anruf.", ""]},
@@ -552,8 +960,20 @@ const $ = id => document.getElementById(id);
 // Started from the home screen: no address bar, so a new link has to be pasted into the page.
 const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 document.documentElement.classList.toggle('app', app);
+// The contacts of the app on the home screen, see keepContacts; only tests bring others. In a browser the page
+// shows none: there it is for one call.
+const book = window.amselContacts
+  ?? (app && isSecureContext && navigator.serviceWorker && 'PushManager' in window ? keepContacts() : null);
+let scanning = null, pairing = false, person, sheets = 0, fromContact = false;
 const say = text => {
-  $('state').textContent = text;
+  // What to do if the first paragraph does not help is set smaller.
+  const [first, ...rest] = text.split('\n\n');
+  $('state').textContent = first;
+  for (const paragraph of rest) {
+    const more = document.createElement('span');
+    more.textContent = paragraph;
+    $('state').append('\n\n', more);
+  }
   $('state').classList.remove('sr');
 };
 // Shows one step: link (none yet), start, ready, connecting, call, again (another try helps) or over.
@@ -565,6 +985,8 @@ function view(name) {
     $('backdrop').hidden = true;
   }
   if ((name === 'again' || name === 'over') && $('tour').open) $('tour').close();
+  if (name !== 'add') stopScan();
+  $('back').querySelector('span').textContent = name === 'add' ? T.contacts : 'Amsel';
   swap(swapped);
   hideExplain();
   showCard();
@@ -630,6 +1052,23 @@ function store(key, value) {
   }
 }
 
+// Mode and pure black, chosen in the settings; the colours themselves are in the style sheet.
+const darkSystem = matchMedia('(prefers-color-scheme: dark)');
+function showLook() {
+  const mode = stored('amsel-mode');
+  document.documentElement.dataset.look = !(mode === 'dark' || mode !== 'light' && darkSystem.matches) ? 'light'
+    : stored('amsel-black') === 'false' ? 'dark' : 'black';
+}
+darkSystem.addEventListener('change', showLook);
+showLook();
+
+// Before 1.0.0 both sides exchange their reports unless the person says otherwise, see
+// core/src/records.rs. A choice stays through updates.
+const REPORTS_ON = true;
+let exchange = (stored('amsel-reports') ?? (REPORTS_ON ? 'on' : 'off')) === 'on';
+// The report of the program. It stays in memory only, for “Report a problem”.
+let hostReport;
+
 // The introduction has three steps; Back goes one step back in it.
 function showStep(n) {
   const second = hover.matches ? T.tour2Hover : T.tour2;
@@ -649,21 +1088,38 @@ function openTour(fromMore) {
   $('tour').showModal();
 }
 
+// One step more, on the list of contacts, at the button it is about.
+function showContactsStep() {
+  history.pushState({ tour: 'contacts' }, '');
+  $('tourTitle').textContent = T.tour4Title;
+  $('tourText').textContent = T.tour4;
+  $('tourStep').textContent = '';
+  $('tourNext').textContent = T.done;
+  $('tour').dataset.step = 'contacts';
+  $('tour').classList.add('spot');
+  $('backupGroup').classList.add('spot');
+  $('backupGroup').scrollIntoView();
+  $('tour').showModal();
+}
+
 function closeTour() {
   if ($('tour').open) $('tour').close();
-  store('amsel-tour', '1');
+  store($('tour').dataset.step === 'contacts' ? 'amsel-tour-contacts' : 'amsel-tour', '1');
+  $('tour').classList.remove('spot');
+  $('backupGroup').classList.remove('spot');
   stir();
 }
 
 function finishTour() {
-  const steps = history.state?.tour ?? 0;
+  // The entry of the history holds how many steps lead here; the one of the contacts is a single one.
+  const at = history.state?.tour ?? 0, steps = at === 'contacts' ? 1 : at;
   closeTour();
   if (steps) history.go(-steps);
 }
 
 function nextStep() {
   const n = Number($('tour').dataset.step);
-  if (n >= 3) return finishTour();
+  if (!(n < 3)) return finishTour(); // The step of the contacts has no number.
   history.pushState({ tour: n + 1 }, '');
   showStep(n + 1);
 }
@@ -784,10 +1240,11 @@ function note(values) {
   while (timeline.length > 600 || timeline[0]?.at < performance.now() - 600000) timeline.shift();
 }
 
-function makeReport() {
+function makeReport(both = true) {
   const from = began ?? timeline[0]?.at ?? 0, round = (n, by) => Math.round(n * by) / by;
   return {
     report: 'amsel', format: 1, side: 'guest', calls, made: Math.floor(Date.now() / 1000),
+    ...(both && hostReport && { host: hostReport }),
     timeline: timeline.map(({ at, ...values }) => ({ at: round((at - from) / 1000, 10), ...Object.fromEntries(
       Object.entries(values).map(([name, value]) => [name, typeof value === 'number' ? round(value, 1000) : value])) })),
   };
@@ -827,7 +1284,7 @@ function examine() {
   for (const { rule, step, do: what, helped, told } of doctor.judge(performance.now() / 1000, signs)) {
     note({ trouble: rule.id, step, ...(what && { do: what }), ...(helped && { helped }) });
     if (step === 'try') Promise.resolve(ATTEMPTS[what]()).catch(error => console.warn(error));
-    if (over || document.body.dataset.view !== 'call') continue;
+    if (over || !underWay()) continue;
     if (step === 'advise' && rule.level === 'hint') brief(`💡 ${spoken(rule)}`, 8000);
     if (step === 'over') {
       if (hidden === rule.id) hidden = null;
@@ -845,15 +1302,14 @@ function examine() {
 // A short word over the buttons, which goes by itself.
 function brief(text, time) {
   clearTimeout(solved);
-  solved = setTimeout(() => { if (!over && document.body.dataset.view === 'call') status(); }, time);
+  solved = setTimeout(() => { if (!over && underWay()) status(); }, time);
   say(text);
   stir();
 }
 
 // One trouble at a time, with the one thing which helps most.
 function showCard() {
-  const inCall = document.body.dataset.view === 'call' && !over;
-  const rule = inCall && doctor.told().find(r => r.level === 'card' && r.id !== hidden);
+  const rule = underWay() && !over && doctor.told().find(r => r.level === 'card' && r.id !== hidden);
   const before = $('card').hidden;
   $('card').hidden = !rule;
   document.body.classList.toggle('told', Boolean(rule));
@@ -866,8 +1322,8 @@ function showCard() {
   $('cardText').textContent = text;
   $('cardDo').hidden = !rule.button;
   $('cardDo').textContent = label;
-  // The card says it already.
-  $('state').classList.add('sr');
+  // The card says it already, but not that the answer is still awaited.
+  if (accepted) $('state').classList.add('sr');
   stir();
 }
 
@@ -1035,7 +1491,7 @@ function observe(track) {
     track.addEventListener(type, () => {
       if (over || !media.getTracks().includes(track)) return;
       sign(ownDevices());
-      if (document.body.dataset.view === 'call') examine();
+      if (underWay()) examine();
     });
   }
 }
@@ -1082,10 +1538,13 @@ function showTitle() {
   $('liveTitle').textContent = !rule ? T.allWell : rule[LANG][rule.level === 'card' ? 2 : 0];
 }
 
-// Where the values reach the own picture, it makes room.
+// Where the buttons leave the values no room, they go rather than show as a cut strip. Where they reach
+// the own picture, it makes room.
 function crowded() {
-  const [live, own] = [$('live'), $('pip')].map(e => e.getBoundingClientRect());
-  document.body.classList.toggle('crowded', !$('live').hidden && live.bottom > own.top && live.right > own.left);
+  const card = $('live'), squeezed = card.clientHeight < Math.min(48, card.scrollHeight);
+  card.classList.toggle('squeezed', squeezed);
+  const [live, own] = [card, $('pip')].map(e => e.getBoundingClientRect());
+  document.body.classList.toggle('crowded', !card.hidden && !squeezed && live.bottom > own.top && live.right > own.left);
 }
 
 function showMode() {
@@ -1099,33 +1558,136 @@ function showMode() {
   }
 }
 
-// Tells the program something after the agreement. The first byte says what: 0 the last part of a
-// report, 1 an earlier one, 2 that a new connection follows although this one is alive.
-async function tell({ worker, channel }, parts) {
-  const sealed = await new Promise(done => {
+function ask(worker, message) {
+  return new Promise(done => {
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = ({ data }) => done(data);
-    worker.postMessage({ parts }, [port2]);
+    worker.postMessage(message, [port2]);
   });
+}
+
+// Tells the program something after the agreement. The first byte says what. Under the key of the
+// reports (4): 0 the last part of a report the person sends, 3 the last part of one which goes by
+// itself, 1 an earlier part of either, 2 that a new connection follows although this one is alive.
+// Under the key of the devices (5), which a program from before it cannot open: 3 which are off.
+async function tell(peer, parts, kid = 4, paced = false) {
+  const { worker, channel } = peer;
+  const sealed = await ask(worker, { parts, kid });
   if (!sealed.length) throw new Error('nothing sealed');
-  for (const part of sealed) channel.send(part);
+  for (const [at, part] of sealed.entries()) {
+    // Picture and sound go first; the last report of a call does not wait, see end().
+    if (at && paced && !peer.hurry) await new Promise(done => setTimeout(done, 50));
+    channel.send(part);
+  }
+}
+
+// Reports go one after the other: the parts of two must not mix.
+function tellReport(peer, parts, paced) {
+  peer.told = Promise.resolve(peer.told).catch(() => {}).then(() => tell(peer, parts, 4, paced));
+  return peer.told;
+}
+
+// The parts of a report for the data channel. buildAnswer allows messages of 4096 bytes. The first
+// byte says whether it is the last part (0, or 3 for a report which goes by itself) or not (1).
+function split(text, last) {
+  const parts = [];
+  for (let at = 0; at < text.length; at += 4000) parts.push(concat([at + 4000 < text.length ? 1 : last], text.subarray(at, at + 4000)));
+  return parts;
+}
+
+// Says which of the own devices are off: one bit each. One word after the other, so that the last
+// one which arrives is the last one which was true.
+function tellDevices(peer) {
+  if (!peer?.confirmed) return;
+  peer.telling = (peer.telling ?? Promise.resolve()).then(async () => {
+    const off = (media.getAudioTracks()[0].enabled ? 0 : 1) | (media.getVideoTracks().length ? 0 : 2);
+    if (peer.said === off || peer.channel.readyState !== 'open') return;
+    await tell(peer, [Uint8Array.of(3, off)], 5);
+    peer.said = off;
+  }).catch(error => console.warn(error));
+}
+
+// Which devices of the program are off.
+async function devicesTold(peer, sealed) {
+  const told = await ask(peer.worker, { sealed });
+  if (told?.[0] !== 3 || told.length !== 2) return;
+  peer.theirs = told[1];
+  showTheirs();
+}
+
+function showTheirs() {
+  const off = pc?.theirs ?? 0;
+  $('theirMic').hidden = !(off & 1);
+  $('theirCam').hidden = !(off & 2);
 }
 
 // Sends the report to the program, encrypted like picture and sound with a key of its own, in parts
 // which every browser can send. The program answers with one byte once it has read all of them.
 // Sends the text the person has seen, not a newer one.
 async function sendReport(shown) {
-  const { channel, confirmed } = pc;
-  if (!confirmed || broken || over) return false;
-  const text = utf8(shown), parts = [];
-  // buildAnswer allows messages of 4096 bytes.
-  for (let at = 0; at < text.length; at += 4000) parts.push(concat([at + 4000 < text.length ? 1 : 0], text.subarray(at, at + 4000)));
+  const peer = pc;
+  if (!peer.confirmed || broken || over) return false;
   const arrived = new Promise(done => {
-    channel.onmessage = ({ data }) => done(data.byteLength === 1);
+    peer.arrived = done;
     setTimeout(done, 15000, false);
   });
-  await tell(pc, parts);
+  await tellReport(peer, split(utf8(shown), 0));
   return arrived;
+}
+
+// The exchange: the program says with one byte that it takes reports. This side then sends its own
+// now and then and on hanging up, and the program answers each with its own.
+async function sendOwn(peer) {
+  if (!exchange || !peer.collects || !peer.confirmed || over) return;
+  await tellReport(peer, split(utf8(JSON.stringify(makeReport(false))), 3), true).catch(error => console.warn(error));
+}
+
+function swapReports(peer, wait) {
+  peer.swapping = setTimeout(async () => {
+    await sendOwn(peer);
+    swapReports(peer, 30000);
+  }, wait);
+}
+
+// Foreign data: only what a report may hold stays, as in core/src/trouble.rs.
+function checked(sent) {
+  if (sent?.report !== 'amsel' || sent.side !== 'host' || !Array.isArray(sent.timeline)) return;
+  const fits = ([name, value]) => name === 'at' ? Number.isFinite(value) : RULES.values.includes(name)
+    && (typeof value === 'string' ? RULES.words.includes(value) : Number.isFinite(value) || typeof value === 'boolean');
+  return {
+    report: 'amsel', format: 1, side: 'host', made: Number(sent.made) || 0,
+    // As in core/src/trouble.rs: three short numbers, so that no address and no words get through.
+    ...(typeof sent.version === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(sent.version) && { version: sent.version }),
+    calls: [sent.calls].flat().filter(name => /^[0-9a-f]{16}$/.test(name)).slice(0, 64),
+    timeline: sent.timeline.slice(-600).map(entry => Object.fromEntries(Object.entries(entry ?? {}).filter(fits))),
+  };
+}
+
+async function hostPart(peer, sealed) {
+  const part = await ask(peer.worker, { told: sealed });
+  if (!part?.length) return;
+  peer.got.push(part.subarray(1));
+  const text = concat(...peer.got);
+  if (part[0] === 1 && text.length <= 512 * 1024) return;
+  peer.got = [];
+  if (part[0] === 3 && exchange) hostReport = checked(JSON.parse(new TextDecoder().decode(text))) ?? hostReport;
+}
+
+// What the program says over the channel of the keys: that our report has arrived, that it takes
+// reports, a part of its own, or which of its devices are off.
+function hear(peer, data) {
+  const bytes = new Uint8Array(data);
+  if (bytes.length === 1) {
+    if (bytes[0] === 4) peer.arrived?.(true);
+    if (bytes[0] === 5 && !peer.collects) {
+      peer.collects = true;
+      swapReports(peer, 5000);
+    }
+    return;
+  }
+  // The first byte of a sealed message names its key, see frameKey(): 7 is the report of the host.
+  const read = bytes[0] >> 4 === 7 ? hostPart : devicesTold;
+  peer.heard = (peer.heard ?? Promise.resolve()).then(() => read(peer, bytes)).catch(error => console.warn(error));
 }
 
 function showReport() {
@@ -1141,14 +1703,8 @@ function showReport() {
     $('send').disabled = false;
   };
   const file = new File([text], 'amsel-report.txt', { type: 'text/plain' });
-  const shares = navigator.canShare?.({ files: [file] });
-  $('share').textContent = shares ? T.share : T.save;
-  $('share').onclick = async () => {
-    if (shares) return navigator.share({ files: [file] }).catch(error => console.warn(error)); // Closed without sharing.
-    const url = URL.createObjectURL(file);
-    Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  };
+  $('share').textContent = navigator.canShare?.({ files: [file] }) ? T.share : T.save;
+  $('share').onclick = () => handOut(file);
 }
 
 const MID = 'urn:ietf:params:rtp-hdrext:sdes:mid';
@@ -1277,11 +1833,15 @@ async function finishHello(hello, answer, psk, prints) {
   const done = concat(last, await TLS.finished(traffic, concat(transcript, last)));
   const b = await TLS.export(exporter, 'EXPORTER-amsel code', concat(hello.nonce, told.slice(1122)));
   const digits = String((b[0] * 2 ** 24 + (b[1] << 16 | b[2] << 8 | b[3])) % 1e6).padStart(6, '0');
-  const lanes = await Promise.all(['guest audio', 'guest video', 'host audio', 'host video', 'guest report'].map(
+  const lanes = await Promise.all(['guest audio', 'guest video', 'host audio', 'host video', 'guest report',
+    'guest state', 'host state'].map(
     async (name, kid) => frameKey(await TLS.export(exporter, `EXPORTER-amsel ${name}`, []), kid)));
+  // The numbers 5 and 6 belong to other streams, see core/src/sframe.rs.
+  lanes.push(await frameKey(await TLS.export(exporter, 'EXPORTER-amsel host report', []), 7));
   const name = [...(await TLS.export(exporter, 'EXPORTER-amsel report', [])).slice(0, 8)]
     .map(x => x.toString(16).padStart(2, '0')).join('');
-  return { done, lanes, name, code: `${digits.slice(0, 3)} ${digits.slice(3)}` };
+  const exported = label => TLS.export(exporter, `EXPORTER-amsel ${label}`, []);
+  return { done, lanes, name, exported, code: `${digits.slice(0, 3)} ${digits.slice(3)}` };
 }
 
 // Key and salt of one SFrame stream (RFC 9605, section 4.4.2), suite AES_256_GCM_SHA512_128.
@@ -1426,17 +1986,28 @@ function frames() {
 
   self.onmessage = ({ data, ports }) => {
     if (data === 'count') return self.postMessage({ ...count });
+    if (data.told) return open(lanes[7], [], data.told).catch(() => null).then(part => ports[0].postMessage(part));
     if (data.parts) {
-      return Promise.all(data.parts.map(part => seal(lanes[4], [], part))).catch(() => []).then(sealed => ports[0].postMessage(sealed));
+      return Promise.all(data.parts.map(part => seal(lanes[data.kid], [], part))).catch(() => []).then(sealed => ports[0].postMessage(sealed));
+    }
+    if (data.sealed) {
+      return open(lanes[6], [], data.sealed).catch(() => null).then(plain => ports[0].postMessage(plain));
     }
     if (data === 'keyframe') return pictures?.sendKeyFrameRequest?.()?.catch(() => {});
     for (const lane of data) lanes[lane.kid] = { ...lane, next: 0, seen: new Set() };
+    ports[0]?.postMessage('kept');
   };
-  let pictures;
+  let pictures, heard = false;
   self.onrtctransform = ({ transformer }) => {
+    self.postMessage('begun');
     if (transformer.options.video && !transformer.options.out) pictures = transformer;
     transformer.readable.pipeThrough(new TransformStream({
       async transform(frame, controller) {
+        // Told once: something has come from the other side.
+        if (!heard && !transformer.options.out && frame.data.byteLength) {
+          heard = true;
+          self.postMessage('heard');
+        }
         const passed = await pass(frame, transformer.options);
         if (passed) controller.enqueue(passed);
       },
@@ -1454,6 +2025,12 @@ function readLink(fragment) {
   if (b.length < 72 || b[0] !== VERSION) throw new Error('link');
   const link = { secret: b.slice(1, 33), fingerprint: b.slice(33, 65), addresses: [] };
   for (let i = 65; i < b.length;) {
+    if (b[i] === 8) {
+      // The caller waits at the meeting place.
+      link.meets = true;
+      i++;
+      continue;
+    }
     if (b[i] === 7) {
       // A TURN server of the caller: its name, a user and a password for a day, then the address there.
       const texts = [];
@@ -1483,6 +2060,9 @@ async function deriveKeys(link) {
     guest: await crypto.subtle.importKey('raw', await derive('amsel 4 guest'),
       { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
     cover: await crypto.subtle.importKey('raw', await derive('amsel 4 cover'), 'AES-CTR', false, ['encrypt']),
+    meet: await crypto.subtle.importKey('raw', await derive('amsel 4 meet'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']),
+    meetCover: await crypto.subtle.importKey('raw', await derive('amsel 4 meet cover'), 'AES-CTR', false, ['encrypt']),
+    topic: hex((await derive('amsel 4 meet place')).slice(0, 16)),
   };
 }
 
@@ -1551,6 +2131,119 @@ async function ownAddress(peer) {
   return found && { ip: found[1], port: Number(found[2]) };
 }
 
+// The meeting place, see core/src/meet.rs: this page leaves there from where the internet sees it, sealed
+// with keys of the link, so that the caller can send first and its router lets the answer in. Without a
+// direct way after two seconds, and never again once connected. A server for the own address comes first.
+const RELAYS = ['offchain.pub', 'relay.hivescope.xyz'];
+const PLACES = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+const hex = bytes => Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
+
+// Relays take only signed events (NIP-01, BIP 340 on the curve secp256k1), which browsers cannot make. The
+// signature proves nothing here, the seal does: every event has a key of its own, thrown away at once.
+const FIELD = 2n ** 256n - 2n ** 32n - 977n;
+const ORDER = 2n ** 256n - 0x14551231950b75fc4402da1732fc9bebfn;
+const BASE = [0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,
+  0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n];
+const mod = (a, n = FIELD) => (a % n + n) % n;
+const whole = bytes => BigInt(`0x${hex(bytes)}`);
+const bytes32 = n => Uint8Array.from(n.toString(16).padStart(64, '0').match(/../g), x => parseInt(x, 16));
+
+function inverse(a) {
+  let [r, next, s, t] = [FIELD, mod(a), 0n, 1n];
+  while (next) {
+    const q = r / next;
+    [r, next, s, t] = [next, r - q * next, t, s - q * t];
+  }
+  return mod(s);
+}
+
+function addPoints(p, q) {
+  if (!p || !q) return p ?? q;
+  if (p[0] === q[0] && p[1] !== q[1]) return undefined;
+  const slope = p[0] === q[0] ? 3n * p[0] * p[0] * inverse(2n * p[1]) : (q[1] - p[1]) * inverse(q[0] - p[0]);
+  const x = mod(slope * slope - p[0] - q[0]);
+  return [x, mod(slope * (p[0] - x) - p[1])];
+}
+
+// A number and its point, of which BIP 340 uses the one of the two with an even y.
+function pairOf(secret) {
+  const n = mod(whole(secret), ORDER);
+  let point, power = BASE;
+  for (let rest = n; rest; rest >>= 1n) {
+    if (rest & 1n) point = addPoints(point, power);
+    power = addPoints(power, power);
+  }
+  return { number: point[1] & 1n ? ORDER - n : n, x: bytes32(point[0]) };
+}
+
+const sha256 = async (...parts) => new Uint8Array(await crypto.subtle.digest('SHA-256', concat(...parts)));
+
+async function signEvent(author, once, id) {
+  const tag = await sha256(utf8('BIP0340/challenge'));
+  const challenge = whole(await sha256(tag, tag, once.x, author.x, id));
+  return concat(once.x, bytes32(mod(once.number + challenge * author.number, ORDER)));
+}
+
+async function makeEvent(content, topic) {
+  const [author, once] = [0, 1].map(() => pairOf(crypto.getRandomValues(new Uint8Array(32))));
+  const pubkey = hex(author.x), created_at = Math.floor(Date.now() / 1000), kind = 27843, tags = [['x', topic]];
+  const id = await sha256(utf8(JSON.stringify([0, pubkey, created_at, kind, tags, content])));
+  return JSON.stringify(['EVENT', { id: hex(id), pubkey, created_at, kind, tags, content, sig: hex(await signEvent(author, once, id)) }]);
+}
+
+// Always three places of 18 bytes, so that the length tells nothing.
+async function sealPlaces(places, { meet, meetCover }) {
+  const plain = new Uint8Array(54);
+  places.slice(0, 3).forEach(({ ip, port }, i) => {
+    const text = ip.includes(':') ? ip : `::ffff:${ip.split('.').reduce((n, x) => n * 256 + Number(x), 0).toString(16).padStart(8, '0').replace(/(?=.{4}$)/, ':')}`;
+    const [head, tail] = text.split('::').map(half => half ? half.split(':') : []);
+    const words = tail ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail] : head;
+    [...words.map(word => parseInt(word, 16)), port].forEach((word, n) => plain.set([word >> 8, word & 255], 18 * i + 2 * n));
+  });
+  const seal = new Uint8Array(await crypto.subtle.sign('HMAC', meet, plain)).slice(0, 12);
+  const covered = await crypto.subtle.encrypt({ name: 'AES-CTR', counter: concat(seal, [0, 0, 0, 0]), length: 32 }, meetCover, plain);
+  return base64(concat(seal, new Uint8Array(covered))).replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+// From where the internet can see this connection, as far as the browser knows by now.
+function placesOf(peer) {
+  const found = [...peer.localDescription.sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ ([\d.]+|[\da-f:]+) (\d+) typ (?:host|srflx)/gim)]
+    .map(([, ip, port]) => ({ ip, port: Number(port) }));
+  const open = ({ ip }) => ip.includes(':') ? /^[23]/.test(ip)
+    : !LOCAL_ADDRESS.test(ip) && !/^(0|127|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])|22[4-9]|2[345]\d)\./.test(ip);
+  return found.filter(open).slice(0, 3);
+}
+
+// Says at every relay where `peer` is, again every three seconds and as soon as more is known.
+function introduce(peer, keys) {
+  let content = '', sockets = [], timer;
+  const say = async socket => {
+    if (content && socket.readyState === 1) socket.send(await makeEvent(content, keys.topic));
+  };
+  const stop = () => {
+    clearInterval(timer);
+    sockets.forEach(socket => socket.close());
+    sockets = [];
+  };
+  const look = async () => {
+    const places = placesOf(peer);
+    const now = places.length ? await sealPlaces(places, keys) : '';
+    if (now === content) return;
+    content = now;
+    sockets.forEach(say);
+  };
+  const ended = () => over || connected || peer.connectionState === 'closed';
+  timer = setInterval(() => ended() ? stop() : sockets.forEach(say), 3000);
+  peer.addEventListener('connectionstatechange', () => { if (peer.connectionState === 'connected') stop(); });
+  peer.addEventListener('icecandidate', look);
+  look();
+  sockets = RELAYS.map(relay => {
+    const socket = new WebSocket(`wss://${relay}/`);
+    socket.onopen = () => say(socket);
+    return socket;
+  });
+}
+
 // The ways to the TURN server of the caller. The last one looks like any other web page to a
 // network which blocks calls; it needs a certificate, so it needs a name.
 function turnServers([server, username, credential]) {
@@ -1588,18 +2281,579 @@ function buildAnswer(offer, link, ufrag, password, relayed) {
   ].join('\r\n') + '\r\n';
 }
 
+// Becomes a contact of the program which made this link, see core/src/pair.rs: tells it `card`, hands what it
+// answers to `keep`, and comes back once the program has stored the contact as well.
+async function meet(link, card, certificate, relayed, keep) {
+  const keys = await deriveKeys(link), hello = await makeHello();
+  const peer = new RTCPeerConnection({ iceServers: relayed ? turnServers(link.turn) : [], bundlePolicy: 'max-bundle',
+    certificates: [certificate] });
+  let offer, step = 0, timer;
+  try {
+    // The program expects the channels of a call, although nothing is ever sent in them.
+    const stream = new MediaStream();
+    for (const kind of ['audio', 'video']) peer.addTransceiver(kind, { direction: 'sendrecv', streams: [stream] });
+    const channel = peer.createDataChannel('keys', { negotiated: true, id: 0 });
+    channel.binaryType = 'arraybuffer';
+    const met = new Promise((resolve, reject) => {
+      const patience = ms => {
+        clearTimeout(timer);
+        timer = setTimeout(() => reject(new Error('silent')), ms);
+      };
+      patience(relayed || !link.seat ? 20000 : 8000);
+      let seal, open;
+      // Every key is for one direction, and the number of the message is the nonce.
+      const lane = async (label, use) => {
+        const key = await crypto.subtle.importKey('raw', await label, 'AES-GCM', false, [use]);
+        let n = 0;
+        return async data => new Uint8Array(await crypto.subtle[use]({ name: 'AES-GCM', iv: number(n++, 12) }, key, data));
+      };
+      const closed = () => step === 2 ? resolve() : reject(new Error('silent'));
+      channel.onopen = () => channel.send(hello.message);
+      channel.onclose = closed;
+      peer.getSenders()[0].transport?.addEventListener('statechange', event => {
+        if (event.target.state === 'closed') closed();
+      });
+      channel.onmessage = async ({ data }) => {
+        try {
+          if (step === 0) {
+            const { done, exported } = await finishHello(hello, new Uint8Array(data), keys.psk,
+              [link.fingerprint, Uint8Array.from(offer.fingerprint)]);
+            seal = await lane(exported('guest contact'), 'encrypt');
+            open = await lane(exported('host contact'), 'decrypt');
+            peer.root = await exported('contact root');
+            step = 1;
+            patience(30000); // The person there may have to open the keyring.
+            channel.send(done);
+            channel.send(await seal(utf8(JSON.stringify(card))));
+          } else if (step === 1) {
+            const { name, link: fragment } = JSON.parse(new TextDecoder().decode(await open(data)));
+            readLink(fragment);
+            await keep({ name: String(name).trim().slice(0, 60) || 'Amsel', link: fragment, root: peer.root });
+            step = 2;
+            patience(10000);
+            channel.send(await seal(utf8('kept')));
+          }
+        } catch (error) { reject(error); }
+      };
+    });
+    met.catch(() => {}); // Waited for below, after the connection is on its way.
+    await peer.setLocalDescription(await peer.createOffer());
+    offer = readOffer(peer.localDescription.sdp);
+    offer.local = await ownAddress(peer);
+    const ufrag = await packOffer(offer, keys);
+    await peer.setRemoteDescription({ type: 'answer', sdp: buildAnswer(offer, link, ufrag, keys.password, relayed) });
+    await met;
+  } finally {
+    clearTimeout(timer);
+    peer.close();
+  }
+}
+
+// To another app where the system offers that, otherwise as a download. Asked right after a tap.
+async function handOut(file) {
+  // Refused when the person closes the sheet without sharing.
+  if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(error => console.warn(error));
+  const url = URL.createObjectURL(file);
+  Object.assign(document.createElement('a'), { href: url, download: file.name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// A backup of the contacts: one file, locked with a password, with the ciphers of the browser. AES-256 stays
+// safe against quantum computers, and the password is all which protects the file, so it has to be long.
+// Version 1 is PBKDF2-HMAC-SHA-256 with this many rounds and AES-256-GCM. The file cannot choose either, so
+// nobody can weaken it or make the page work for hours.
+const BACKUP_ROUNDS = 600000, PASSWORD_MIN = 12, BACKUP_MOST = 1e6;
+const unbase64 = text => Uint8Array.from(atob(text), x => x.charCodeAt(0));
+// For more bytes than fit into the arguments of one call, see base64.
+const longBase64 = bytes => btoa(Array.from(bytes, x => String.fromCharCode(x)).join(''));
+
+async function backupKey(password, salt, use) {
+  // The same letter typed on another keyboard may arrive as other bytes.
+  const typed = await crypto.subtle.importKey('raw', utf8(password.normalize()), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: BACKUP_ROUNDS }, typed,
+    { name: 'AES-GCM', length: 256 }, false, [use]);
+}
+
+async function sealBackup(people, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = utf8(JSON.stringify(people.map(one => ({ ...one, chain: base64(one.chain) }))));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: utf8('amsel contacts 1') },
+    await backupKey(password, salt, 'encrypt'), plain);
+  return JSON.stringify({ amsel: 'contacts', version: 1, salt: base64(salt), iv: base64(iv),
+    data: longBase64(new Uint8Array(data)) });
+}
+
+// What can be told without the password. Throws 'foreign', 'version' or 'damaged'.
+function readBackup(text) {
+  let file;
+  try {
+    file = JSON.parse(text);
+  } catch {
+    throw new Error(text.startsWith('{"amsel":"contacts"') ? 'damaged' : 'foreign');
+  }
+  if (file?.amsel !== 'contacts') throw new Error('foreign');
+  if (file.version !== 1) throw new Error('version');
+  try {
+    const [salt, iv, data] = [file.salt, file.iv, file.data].map(unbase64);
+    if (salt.length === 16 && iv.length === 12 && data.length > 16) return { salt, iv, data };
+  } catch {
+    // Told below.
+  }
+  throw new Error('damaged');
+}
+
+// The contacts of a file. Throws 'password' or 'damaged'.
+async function unlockBackup({ salt, iv, data }, password) {
+  const key = await backupKey(password, salt, 'decrypt');
+  let plain;
+  try {
+    plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: utf8('amsel contacts 1') }, key, data);
+  } catch {
+    throw new Error('password');
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(plain)).map(({ contact, chain, number, name, link, last }) => {
+      const one = { contact, chain: unbase64(chain), number, name, link,
+        last: Number.isFinite(last?.time) ? { time: last.time, incoming: last.incoming === true } : null };
+      if (!/^[0-9a-f]{16}$/.test(contact) || one.chain.length !== 32 || !Number.isSafeInteger(number) || number < 0
+        || typeof name !== 'string' || typeof link !== 'string') throw new Error('record');
+      return one;
+    });
+  } catch {
+    throw new Error('damaged');
+  }
+}
+
+// The contacts, in the database which web/sw.js reads when a notification comes. Beside them, as “phone”, is the
+// key which the push service knows this app by.
+function keepContacts() {
+  const PHONE = 'phone';
+  const records = (mode, work) => new Promise((resolve, reject) => {
+    const opening = indexedDB.open('amsel', 1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore('contacts', { keyPath: 'contact' });
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+      const database = opening.result, change = database.transaction('contacts', mode);
+      const request = work(change.objectStore('contacts'));
+      change.oncomplete = () => { database.close(); resolve(request?.result); };
+      change.onabort = () => { database.close(); reject(change.error); };
+    };
+  });
+  const get = id => records('readonly', store => store.get(id));
+  // Read and written in one step: a notification may change the same contact at any time.
+  const change = (id, values) => records('readwrite', store => {
+    const request = store.get(id);
+    request.onsuccess = () => { if (request.result) store.put({ ...request.result, ...values }); };
+    return request;
+  });
+  const url = bytes => base64(new Uint8Array(bytes)).replace(/\+/g, '-').replace(/\//g, '_');
+  const derive = async (root, label, size) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256',
+    salt: new Uint8Array(), info: utf8(`amsel ring 1 ${label}`) },
+  await crypto.subtle.importKey('raw', root, 'HKDF', false, ['deriveBits']), size * 8));
+
+  // Where the notifications of this app go.
+  async function address() {
+    const { pushManager } = await navigator.serviceWorker.ready;
+    let phone = await get(PHONE), subscription = await pushManager.getSubscription();
+    if (!phone) {
+      const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+      phone = { contact: PHONE, sender: (await crypto.subtle.exportKey('jwk', pair.privateKey)).d,
+        public: new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey)) };
+      await records('readwrite', store => store.put(phone));
+      // It belongs to a key which is gone.
+      await subscription?.unsubscribe();
+      subscription = null;
+    }
+    subscription ??= await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: phone.public });
+    const { endpoint, keys } = subscription.toJSON();
+    return { endpoint, key: keys.p256dh.replace(/=+$/, ''), auth: keys.auth.replace(/=+$/, ''), sender: phone.sender,
+      public: url(phone.public) };
+  }
+
+  return {
+    async list() {
+      const all = (await records('readonly', store => store.getAll())).filter(one => one.contact !== PHONE);
+      return all.map(one => ({ id: one.contact, name: one.name, last: one.last ?? null }))
+        .sort((a, b) => a.name.localeCompare(b.name, LANG));
+    },
+    async link(id) {
+      const { link } = await get(id);
+      await change(id, { last: { time: Math.floor(Date.now() / 1000), incoming: false } });
+      return link;
+    },
+    rename: (id, name) => change(id, { name }),
+    // Everything which is kept of the contacts, without the key of this phone: a new installation makes its own.
+    all: async () => (await records('readonly', store => store.getAll())).filter(one => one.contact !== PHONE),
+    // All of them or none. A contact which is here and has heard as many rings or more keeps what it knows
+    // from them, so that an old file cannot turn it back; only its name comes from the file.
+    async restore(people) {
+      await records('readwrite', store => {
+        for (const one of people) {
+          const request = store.get(one.contact);
+          request.onsuccess = () => {
+            const here = request.result;
+            store.put(here && here.number >= one.number ? { ...here, name: one.name } : one);
+          };
+        }
+      });
+      await navigator.storage?.persist?.().catch(() => {});
+    },
+    async remove(id) {
+      await records('readwrite', store => store.delete(id));
+      if ((await this.list()).length) return;
+      // Nobody is left who may send notifications here.
+      await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe();
+      await records('readwrite', store => store.delete(PHONE));
+    },
+    // Asked right after a tap, otherwise Safari refuses.
+    prepare: () => Notification.requestPermission(),
+    async add(text) {
+      const [, fragment] = text.match(/#pair=([A-Za-z0-9_-]+)/) ?? [];
+      if (!fragment) throw new Error('link');
+      const link = readLink(fragment);
+      if (Notification.permission !== 'granted') throw new Error('muted');
+      const card = await address();
+      const certificate = await RTCPeerConnection.generateCertificate({ name: 'ECDSA', namedCurve: 'P-256' });
+      let id;
+      const keep = async ({ name, link: fragment, root }) => {
+        id = Array.from(await derive(root, 'contact', 8), x => x.toString(16).padStart(2, '0')).join('');
+        const chain = await derive(root, 'chain', 32);
+        await records('readwrite', store => store.put({ contact: id, chain, number: 0, name, link: fragment, last: null }));
+      };
+      try {
+        await meet(link, card, certificate, false, keep).catch(error => {
+          if (error.message !== 'silent' || !link.seat || id) throw error;
+          return meet(link, card, certificate, true, keep);
+        });
+      } catch (error) {
+        // The program has not stored it, so nobody would ever call.
+        if (id) await this.remove(id);
+        throw error;
+      }
+      // Otherwise the browser may clear it after a while.
+      await navigator.storage?.persist?.().catch(() => {});
+    },
+    async scan(video, signal) {
+      const canvas = document.createElement('canvas'), pen = canvas.getContext('2d', { willReadFrequently: true });
+      while (!signal.aborted) {
+        if (video.videoWidth) {
+          [canvas.width, canvas.height] = [video.videoWidth, video.videoHeight];
+          pen.drawImage(video, 0, 0);
+          const text = readCode(pen.getImageData(0, 0, canvas.width, canvas.height));
+          if (text) return text;
+        }
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+    },
+  };
+}
+
+// Text of the first QR code in a picture, or null. Safari has no reader of its own. The picture is
+// made black and white against its neighbourhood, the three corners with their rings are found, and the
+// squares are read through the perspective they give.
+function readCode({ data, width, height }) {
+  // What a phone sees of a code needs no more than this.
+  const step = Math.max(1, Math.floor(Math.min(width, height) / 480));
+  const w = Math.floor(width / step), h = Math.floor(height / step);
+  const sums = new Float64Array((w + 1) * (h + 1)), grey = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0, row = 0; x < w; x++) {
+      const i = (y * width + x) * step * 4;
+      row += grey[y * w + x] = (data[i] * 2 + data[i + 1] * 5 + data[i + 2]) >> 3;
+      sums[(y + 1) * (w + 1) + x + 1] = sums[y * (w + 1) + x + 1] + row;
+    }
+  }
+  const dark = new Uint8Array(w * h), reach = Math.max(8, Math.min(w, h) >> 3);
+  for (let y = 0; y < h; y++) {
+    const top = Math.max(0, y - reach), bottom = Math.min(h, y + reach + 1);
+    for (let x = 0; x < w; x++) {
+      const left = Math.max(0, x - reach), right = Math.min(w, x + reach + 1);
+      const sum = sums[bottom * (w + 1) + right] - sums[top * (w + 1) + right]
+        - sums[bottom * (w + 1) + left] + sums[top * (w + 1) + left];
+      dark[y * w + x] = grey[y * w + x] < sum / (bottom - top) / (right - left) * .92 ? 1 : 0;
+    }
+  }
+  const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? dark[Math.floor(y) * w + Math.floor(x)] : 0;
+
+  // Five runs of 1:1:3:1:1 through a point: their middle and the size of a square, or null.
+  const cross = (x, y, dx, dy, most) => {
+    if (!at(x, y)) return null;
+    const side = sign => {
+      const runs = [0, 0, 0];
+      let i = sign > 0 ? 0 : 1;
+      for (let part = 0; part < 3; part++) {
+        for (; at(x + sign * i * dx, y + sign * i * dy) === (part === 1 ? 0 : 1); i++) {
+          if (++runs[part] > most) return null;
+          if (x + sign * i * dx < 0 || y + sign * i * dy < 0 || x + sign * i * dx >= w || y + sign * i * dy >= h) return null;
+        }
+      }
+      return runs;
+    };
+    const a = side(1), b = side(-1);
+    if (!a || !b) return null;
+    const unit = (a[0] + a[1] + a[2] + b[0] + b[1] + b[2]) / 7;
+    if (unit < 1 || Math.abs(a[0] + b[0] - 3 * unit) > 1.5 * unit) return null;
+    if ([a[1], a[2], b[1], b[2]].some(run => Math.abs(run - unit) > .8 * unit)) return null;
+    return { shift: (a[0] - b[0]) / 2, unit };
+  };
+  const rings = [];
+  for (let y = 2; y < h; y += 2) {
+    for (let x = 0; x < w;) {
+      const from = x, colour = dark[y * w + x];
+      while (x < w && dark[y * w + x] === colour) x++;
+      if (!colour) continue;
+      const middle = (from + x) >> 1;
+      const across = cross(middle, y, 1, 0, w / 4);
+      const down = across && cross(Math.round(middle + across.shift), y, 0, 1, w / 4);
+      const again = down && cross(Math.round(middle + across.shift), Math.round(y + down.shift), 1, 0, w / 4);
+      if (!again) continue;
+      const ring = { x: Math.round(middle + across.shift) + again.shift, y: y + down.shift, unit: (again.unit + down.unit) / 2, n: 1 };
+      const same = rings.find(o => Math.hypot(o.x - ring.x, o.y - ring.y) < 3 * o.unit);
+      if (!same) rings.push(ring);
+      else {
+        for (const key of ['x', 'y', 'unit']) same[key] = (same[key] * same.n + ring[key]) / (same.n + 1);
+        same.n++;
+      }
+    }
+  }
+  rings.sort((a, b) => b.n - a.n).splice(8);
+
+  // Arithmetic in GF(256) for the Reed-Solomon code.
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++) {
+    exp[i] = exp[i + 255] = x;
+    log[x] = i;
+    x = x << 1 ^ (x > 127 ? 0x11d : 0);
+  }
+  const times = (a, b) => a && b ? exp[log[a] + log[b]] : 0;
+  const value = (poly, x) => poly.reduceRight((sum, c) => times(sum, x) ^ c, 0); // Lowest power first.
+  // Repairs a block in place; false if too much of it is wrong.
+  const repair = (block, extra) => {
+    const last = block.length - 1;
+    const check = () => Array.from({ length: extra }, (_, i) => block.reduce((sum, c) => times(sum, exp[i]) ^ c, 0));
+    const signs = check();
+    if (signs.every(s => !s)) return true;
+    let where = [1], before = [1], size = 0, gap = 1, old = 1; // Berlekamp and Massey
+    for (let n = 0; n < extra; n++) {
+      let off = signs[n];
+      for (let i = 1; i <= size; i++) off ^= times(where[i] ?? 0, signs[n - i]);
+      if (!off) { gap++; continue; }
+      const kept = [...where], factor = times(off, exp[255 - log[old]]);
+      before.forEach((c, i) => { where[i + gap] = (where[i + gap] ?? 0) ^ times(factor, c); });
+      where = Array.from(where, c => c ?? 0);
+      if (2 * size <= n) [size, before, old, gap] = [n + 1 - size, kept, off, 1];
+      else gap++;
+    }
+    if (size > extra / 2) return false;
+    const amount = signs.map((_, i) => where.slice(0, i + 1).reduce((sum, c, j) => sum ^ times(c, signs[i - j]), 0));
+    for (let i = 0; i <= last; i++) { // Forney
+      const back = exp[(255 - i) % 255];
+      if (value(where, back)) continue;
+      const slope = value(where.map((c, j) => j % 2 ? c : 0), back);
+      if (!slope) return false;
+      block[last - i] ^= times(value(amount, back), exp[255 - log[slope]]);
+    }
+    return check().every(s => !s);
+  };
+
+  // Check bytes for each block and number of blocks, versions 1 to 25, for L, M, Q and H (ISO/IEC 18004).
+  const EXTRA = ['', '7 10 15 20 26 18 20 24 30 18 20 24 26 30 22 24 28 30 28 28 28 28 30 30 26',
+    '10 16 26 18 24 16 18 22 22 26 30 22 22 24 24 28 28 26 26 26 26 28 28 28 28',
+    '13 22 18 26 18 24 18 22 20 24 28 26 24 20 30 24 28 28 26 30 28 30 30 30 30',
+    '17 28 22 16 22 28 26 26 24 28 24 28 22 24 24 30 28 28 26 28 30 24 30 30 30'].map(row => row.split(' ').map(Number));
+  const BLOCKS = ['', '1 1 1 1 1 2 2 2 2 4 4 4 4 4 6 6 6 6 7 8 8 9 9 10 12',
+    '1 1 1 2 2 4 4 4 5 5 5 8 9 9 10 10 11 13 14 16 17 17 18 20 21',
+    '1 1 2 2 4 4 6 6 8 8 8 10 12 16 12 17 16 18 21 20 23 23 25 27 29',
+    '1 1 2 4 4 4 5 6 8 8 11 11 16 16 18 16 19 21 25 25 25 34 30 32 35'].map(row => row.split(' ').map(Number));
+
+  // The perspective which takes the unit square to four points (Heckbert, 1989).
+  const lens = ([a, b, c, d]) => {
+    const sx = a.x - b.x + c.x - d.x, sy = a.y - b.y + c.y - d.y;
+    const ux = b.x - c.x, uy = b.y - c.y, vx = d.x - c.x, vy = d.y - c.y, all = ux * vy - vx * uy;
+    const g = (sx * vy - vx * sy) / all, k = (ux * sy - sx * uy) / all;
+    const m = [b.x - a.x + g * b.x, d.x - a.x + k * d.x, a.x, b.y - a.y + g * b.y, d.y - a.y + k * d.y, a.y];
+    return (u, v) => {
+      const z = g * u + k * v + 1;
+      return { x: (m[0] * u + m[1] * v + m[2]) / z, y: (m[3] * u + m[4] * v + m[5]) / z };
+    };
+  };
+
+  const text = (size, get) => {
+    const version = (size - 17) / 4;
+    // Both copies of the format, compared with every one there is.
+    const near = [0, 1, 2, 3, 4, 5, 7, 8], copies = [
+      [...near.map(i => get(8, i)), get(7, 8), ...[5, 4, 3, 2, 1, 0].map(i => get(i, 8))],
+      [...[1, 2, 3, 4, 5, 6, 7, 8].map(i => get(size - i, 8)), ...[7, 6, 5, 4, 3, 2, 1].map(i => get(8, size - i))]];
+    let format = -1, best = 4;
+    for (let f = 0; f < 32; f++) {
+      let code = f << 10;
+      for (let i = 14; i > 9; i--) if (code >> i & 1) code ^= 0x537 << (i - 10);
+      code = (f << 10 | code) ^ 0x5412;
+      for (const copy of copies) {
+        const wrong = copy.reduce((n, bit, i) => n + (bit ^ code >> i & 1), 0);
+        if (wrong < best) [format, best] = [f, wrong];
+      }
+    }
+    if (format < 0) return null;
+    const level = [2, 1, 4, 3][format >> 3], mask = format & 7;
+    const flip = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3,
+      (x, y) => (Math.floor(x / 3) + (y >> 1)) % 2, (x, y) => x * y % 2 + x * y % 3,
+      (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2][mask];
+    const marks = [];
+    if (version > 1) {
+      const count = Math.floor(version / 7) + 2, space = Math.floor((version * 8 + count * 3 + 5) / (count * 4 - 4)) * 2;
+      for (let i = 0, p = size - 7; i < count - 1; i++, p -= space) marks.unshift(p);
+      marks.unshift(6);
+    }
+    const last = marks.length - 1;
+    const fixed = (x, y) => x === 6 || y === 6 || (x < 9 && y < 9) || (x < 9 && y >= size - 8) || (x >= size - 8 && y < 9)
+      || (version > 6 && ((x < 6 && y >= size - 11) || (y < 6 && x >= size - 11)))
+      || marks.some((a, i) => marks.some((b, j) => Math.abs(x - a) < 3 && Math.abs(y - b) < 3
+        && !(i === 0 && j === 0) && !(i === 0 && j === last) && !(i === last && j === 0)));
+    const bytes = [];
+    let bits = 0, byte = 0;
+    for (let right = size - 1, up = true; right > 0; right -= 2, up = !up) {
+      if (right === 6) right--;
+      for (let i = 0; i < size; i++) {
+        const y = up ? size - 1 - i : i;
+        for (const x of [right, right - 1]) {
+          if (fixed(x, y)) continue;
+          byte = byte << 1 | get(x, y) ^ (flip(x, y) === 0 ? 1 : 0);
+          if (++bits % 8 === 0) { bytes.push(byte); byte = 0; }
+        }
+      }
+    }
+    const extra = EXTRA[level][version - 1], count = BLOCKS[level][version - 1];
+    const short = Math.floor(bytes.length / count) - extra, longer = bytes.length % count;
+    const blocks = Array.from({ length: count }, () => []);
+    let next = 0;
+    for (let i = 0; i <= short; i++) blocks.forEach((block, b) => { if (i < short || b >= count - longer) block.push(bytes[next++]); });
+    for (let i = 0; i < extra; i++) for (const block of blocks) block.push(bytes[next++]);
+    if (!blocks.every(block => repair(block, extra))) return null;
+    const plain = blocks.flatMap(block => block.slice(0, -extra));
+    let read = 0;
+    const take = n => {
+      let number = 0;
+      for (; n > 0; n--, read++) number = number << 1 | (plain[read >> 3] ?? 0) >> (7 - read % 8) & 1;
+      return number;
+    };
+    // Only bytes: a link has small letters, so every maker of codes uses them.
+    const found = [];
+    while (read + 4 <= plain.length * 8) {
+      const mode = take(4);
+      if (mode === 0) break;
+      if (mode !== 4) return null;
+      const length = take(version < 10 ? 8 : 16);
+      if (read + 8 * length > plain.length * 8) return null;
+      for (let i = 0; i < length; i++) found.push(take(8));
+    }
+    return found.length ? new TextDecoder().decode(new Uint8Array(found)) : null;
+  };
+
+  const between = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const attempt = three => {
+    // The corner opposite the longest side; the other two in the order of the clock.
+    const [corner, p, q] = three.map((one, i) => [one, three[(i + 1) % 3], three[(i + 2) % 3]])
+      .sort((a, b) => between(b[1], b[2]) - between(a[1], a[2]))[0];
+    const clockwise = (p.x - corner.x) * (q.y - corner.y) - (p.y - corner.y) * (q.x - corner.x) > 0;
+    const [right, below] = clockwise ? [p, q] : [q, p];
+    const unit = (corner.unit + right.unit + below.unit) / 3;
+    const turn = Math.atan2(right.y - corner.y, right.x - corner.x);
+    // Runs along the lines of the picture are longer than those along the code if it is turned.
+    const along = unit * Math.max(Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn)));
+    const guess = Math.round(((between(corner, right) + between(corner, below)) / 2 / along + 7 - 17) / 4);
+    for (const version of [guess, guess - 1, guess + 1, guess - 2, guess + 2]) {
+      if (version < 1 || version > 25) continue;
+      const size = 17 + 4 * version, span = size - 7;
+      const flat = { x: right.x + below.x - corner.x, y: right.y + below.y - corner.y };
+      const ends = [flat];
+      if (version > 1) {
+        // The small ring near the fourth corner tells the perspective.
+        const part = 1 - 3 / span, ex = { x: (right.x - corner.x) / span, y: (right.y - corner.y) / span };
+        const ey = { x: (below.x - corner.x) / span, y: (below.y - corner.y) / span };
+        const middle = { x: corner.x + part * (flat.x - corner.x), y: corner.y + part * (flat.y - corner.y) };
+        const rated = [];
+        for (let i = -36; i <= 36; i++) {
+          for (let j = -36; j <= 36; j++) {
+            const x = middle.x + (ex.x * i + ey.x * j) / 3, y = middle.y + (ex.y * i + ey.y * j) / 3;
+            let fits = 0;
+            for (let a = -2; a <= 2; a++) {
+              for (let b = -2; b <= 2; b++) {
+                const wanted = Math.max(Math.abs(a), Math.abs(b)) === 1 ? 0 : 1;
+                if (at(x + ex.x * a + ey.x * b, y + ex.y * a + ey.y * b) === wanted) fits++;
+              }
+            }
+            if (fits > 22) rated.push({ x, y, fits, far: Math.hypot(i, j) });
+          }
+        }
+        rated.sort((a, b) => b.fits - a.fits || a.far - b.far);
+        const top = rated.filter(one => one.fits === rated[0].fits && between(one, rated[0]) < unit);
+        if (top.length) {
+          ends.unshift({ x: top.reduce((n, o) => n + o.x, 0) / top.length, y: top.reduce((n, o) => n + o.y, 0) / top.length, mark: true });
+        }
+      }
+      for (const end of ends) {
+        // Four known points of the code, in squares from its corner.
+        const inner = end.mark ? size - 6.5 : size - 3.5;
+        const from = lens([{ x: 3.5, y: 3.5 }, { x: size - 3.5, y: 3.5 }, { x: inner, y: inner }, { x: 3.5, y: size - 3.5 }]);
+        const to = lens([corner, right, end, below]);
+        // Turned round by a few steps of Newton: from squares of the code to the unit square.
+        const back = (x, y) => {
+          let u = (x - 3.5) / span, v = (y - 3.5) / span;
+          for (let n = 0; n < 6; n++) {
+            const p0 = from(u, v), pu = from(u + 1e-4, v), pv = from(u, v + 1e-4);
+            const a = (pu.x - p0.x) * 1e4, b = (pv.x - p0.x) * 1e4, c = (pu.y - p0.y) * 1e4, d = (pv.y - p0.y) * 1e4;
+            const det = a * d - b * c;
+            u += ((x - p0.x) * d - b * (y - p0.y)) / det;
+            v += (a * (y - p0.y) - c * (x - p0.x)) / det;
+          }
+          return to(u, v);
+        };
+        const squares = new Uint8Array(size * size);
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const point = back(x + .5, y + .5);
+            squares[y * size + x] = at(point.x, point.y);
+          }
+        }
+        const found = text(size, (x, y) => squares[y * size + x]);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  for (let a = 0; a < rings.length; a++) {
+    for (let b = a + 1; b < rings.length; b++) {
+      for (let c = b + 1; c < rings.length; c++) {
+        const three = [rings[a], rings[b], rings[c]], units = three.map(ring => ring.unit);
+        if (Math.max(...units) > 2 * Math.min(...units)) continue;
+        const found = attempt(three);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
 // The connection in use, and while it is interrupted a second one which may replace it.
 let pc, spare, media, link, keys, certificate, wake, started = false, over = false, newLink = false;
-let giveUp, detour, gone, connected = false, broken = false;
+let giveUp, detour, meeting = 0, gone, connected = false, broken = false;
+// The program sends picture and sound only once the call is accepted.
+let accepted = false;
 
 // A link is for one call, so only a failed attempt offers another one.
 function end(text, again) {
   if (over) return;
+  // The last report gets a moment to leave before its connection goes.
+  const last = exchange && pc?.collects ? pc : null;
+  if (last) last.hurry = true;
+  if (last) Promise.race([sendOwn(last), new Promise(done => setTimeout(done, 500))])
+    .then(() => new Promise(done => setTimeout(done, 100))).finally(() => close(last));
   over = true;
   clearTimeout(giveUp);
   clearTimeout(detour);
   clearTimeout(gone);
-  for (const peer of [spare, pc]) if (peer) close(peer);
+  for (const peer of [spare, pc]) if (peer && peer !== last) close(peer);
   wake?.release().catch(() => {});
   clearInterval(painting);
   clearInterval(ticking);
@@ -1608,9 +2862,9 @@ function end(text, again) {
   note({ path: 'ended' });
   media?.getTracks().forEach(track => track.stop());
   $('remote').srcObject = $('self').srcObject = null;
-  say(text);
+  say(fromContact && text === T.ended ? T.endedContact : text);
   view(again ? 'again' : 'over');
-  if (app) $('link').hidden = $('open').hidden = false;
+  if (app && !(book && fromContact)) $('link').hidden = $('open').hidden = false;
   // Only where something went wrong there is something to report.
   $('unsolved').hidden = !doctor.told().some(rule => rule.level === 'stop');
   if (newLink) location.reload();
@@ -1620,13 +2874,16 @@ function end(text, again) {
 // Rates are means since the last call of this function. What a browser does not say is null.
 let counted = {}, latest, quiet = {};
 // Whether this microphone gives nothing but zeros, or nothing at all. The browser goes on counting
-// when another one takes over, so what was there at the first look does not count.
-function silence({ totalAudioEnergy: energy }) {
+// when another one takes over, so what was there at the first look does not count. A new connection
+// counts from the beginning again, and what is known of the microphone stays.
+function silence({ totalAudioEnergy: energy }, peer) {
   const [track] = media.getAudioTracks();
-  if (!track?.enabled || typeof energy !== 'number') return false;
-  const first = quiet.track !== track;
-  if (first) quiet = { track, energy };
-  return !first && energy === quiet.energy;
+  if (!track?.enabled) return false;
+  if (typeof energy !== 'number') return quiet.track === track && quiet.silent;
+  if (quiet.track !== track) quiet = { track, peer, energy, silent: false };
+  else if (quiet.peer !== peer) Object.assign(quiet, { peer, energy });
+  else quiet.silent = energy === quiet.energy;
+  return quiet.silent;
 }
 // Whoever asks within half a second gets the same values: two rates out of one moment would be wrong.
 function technical() {
@@ -1634,8 +2891,9 @@ function technical() {
   return latest.values;
 }
 async function measure() {
-  if (!pc) return null;
-  const all = [...(await pc.getStats()).values()];
+  const peer = pc;
+  if (!peer) return null;
+  const all = [...(await peer.getStats()).values()];
   const find = (type, kind) => all.find(x => x.type === type && (!kind || x.kind === kind)) || {};
   const transport = find('transport');
   const pair = all.find(x => x.id === transport.selectedCandidatePairId) ||
@@ -1647,7 +2905,7 @@ async function measure() {
   const rates = { out: kbit(sent, counted.sent), in: kbit(got, counted.got) };
   const heard = find('inbound-rtp', 'audio'), camera = find('media-source', 'video'), microphone = find('media-source', 'audio');
   const sums = {
-    peer: pc, lost: (back.packetsLost ?? 0) + (heard.packetsLost ?? 0), came: (back.packetsReceived ?? 0) + (heard.packetsReceived ?? 0),
+    peer, lost: (back.packetsLost ?? 0) + (heard.packetsLost ?? 0), came: (back.packetsReceived ?? 0) + (heard.packetsReceived ?? 0),
     pictures: back.packetsReceived, decoded: back.framesDecoded, taken: camera.frames,
     made: (heard.concealedSamples ?? NaN) - (heard.silentConcealedSamples ?? 0), samples: heard.totalSamplesReceived,
   };
@@ -1657,7 +2915,7 @@ async function measure() {
   const lately = {
     loss: known(since('lost') / (Math.max(since('lost'), 0) + since('came'))), gaps: known(since('made') / since('samples')),
     stuck: since('pictures') > 5 && since('decoded') === 0, frozen: since('taken') === 0,
-    silent: silence(microphone),
+    silent: silence(microphone, peer),
     // A browser names the network already while it is still trying how much gets through.
     smaller: out.frameHeight < camera.height * .9 || pair.availableOutgoingBitrate < 400000,
   };
@@ -1699,6 +2957,8 @@ function buttons() {
   }
   document.body.classList.toggle('muted', !sound);
   showSelf();
+  tellDevices(pc);
+  tellDevices(spare);
 }
 
 let reading;
@@ -1728,21 +2988,33 @@ function showCheck() {
 
 function showPage(page) {
   const panel = $('panel');
+  const root = panel.dataset.at === 'call' ? 'more' : 'settings', main = page === 'main';
   panel.dataset.page = page;
-  $('panelTitle').textContent = T[{ main: 'more', code: 'code', help: 'help' }[page]];
+  $('panelTitle').textContent = T[{ main: root, code: 'code', help: 'guide' }[page]];
+  // Back leads out of the settings, or from a page of the sheet to its first one.
+  $('pageBack').hidden = main ? root === 'more' : panel.dataset.first === page;
+  // It names where it leads: a view without a title of its own is only “Back”.
+  const { view: under } = document.body.dataset;
+  const before = under === 'again' || under === 'over' ? T.back : under === 'link' && book ? T.pasteLink : 'Amsel';
+  $('pageBack').querySelector('span').textContent = main ? before : T[root];
+  $('close').hidden = root === 'settings';
   panel.scrollTop = 0;
 }
 
-// “More” lies over the call as a sheet.
+// “More” lies over the call as a sheet; outside a call the same sheet is the page of the settings.
 function more(open, page = 'main') {
   const panel = $('panel');
   clearInterval(reading);
   if (open) {
+    const call = ['connecting', 'call'].includes(document.body.dataset.view);
+    Object.assign(panel.dataset, { at: call ? 'call' : 'settings', first: page });
     showPage(page);
-    readValues();
     showSteps($('history'), 100);
     showReport();
-    reading = setInterval(readValues, 1000);
+    if (call) {
+      readValues();
+      reading = setInterval(readValues, 1000);
+    }
     if (!panel.open) panel.showModal();
   } else if (panel.open) panel.close();
 }
@@ -1756,11 +3028,11 @@ function status(problem) {
   const notes = [muted && T.micOff, problem || noPicture].filter(Boolean).join(' ');
   if (ready) say(notes || T.ready);
   else {
-    $('code').textContent = pc.code;
+    $('code').textContent = $('codeRow').textContent = pc.code;
     showCheck();
-    say(broken ? T.interrupted : notes || T.connected);
+    say(broken ? T.interrupted : accepted ? notes || T.connected : [notes, T.waiting].filter(Boolean).join(' '));
     // A call which is as it should be needs no words; screen readers still hear them.
-    $('state').classList.toggle('sr', !broken && !notes || !$('card').hidden);
+    $('state').classList.toggle('sr', accepted && (!broken && !notes || !$('card').hidden));
   }
   if (problem) stir();
 }
@@ -1812,7 +3084,7 @@ async function changeCamera(work) {
   if (over) return;
   status(problem);
   sign(ownDevices());
-  if (document.body.dataset.view === 'call') examine();
+  if (underWay()) examine();
 }
 
 // Off means that the camera itself stops, light included.
@@ -1858,7 +3130,7 @@ async function newSound(old) {
 }
 
 function revive() {
-  if (!media || over || !['ready', 'call'].includes(document.body.dataset.view)) return;
+  if (!media || over || !(connected || ['ready', 'call'].includes(document.body.dataset.view))) return;
   for (const video of [$('self'), $('remote')]) if (video.srcObject) video.play().catch(error => console.warn(error));
   const [sound] = media.getAudioTracks(), [picture] = media.getVideoTracks();
   if (!silenced(sound) && !silenced(picture)) return;
@@ -1892,7 +3164,7 @@ async function devices() {
   $('speaker').replaceChildren(...outputs.map(d => new Option(d.label, d.deviceId)));
   const chosenSpeaker = $('remote').sinkId;
   if (signs.output !== 'blocked') sign({ output: chosenSpeaker && outputs.length && !outputs.some(d => d.deviceId === chosenSpeaker) ? 'gone' : 'ok' });
-  if (document.body.dataset.view === 'call') examine();
+  if (underWay()) examine();
   $('speaker').value = chosenSpeaker || 'default';
   if ($('speaker').selectedIndex < 0) $('speaker').selectedIndex = 0;
 }
@@ -1907,6 +3179,7 @@ async function keepAwake() {
 }
 
 function show() {
+  showTheirs();
   $('remote').srcObject = pc.stream;
   play();
 }
@@ -1920,10 +3193,36 @@ function established() {
   clearTimeout(gone);
   if (spare) close(spare);
   spare = null;
-  performance.mark('connected');
   began ??= performance.now();
   if (pc.name && !calls.includes(pc.name)) calls.push(pc.name);
   note({ path: 'connected' });
+  sign({ path: 'up', ...ownDevices() });
+  if (accepted) return talk();
+  // Still waiting for the answer. Microphone, camera and the check code are at hand already, and a
+  // trouble of this side is told before it matters.
+  for (const id of ['mute', 'camera', 'more']) $(id).hidden = false;
+  status();
+  examine();
+  watch(pace());
+}
+
+// Talking, or still waiting for the answer: troubles are told in both.
+// The view is asked first: this runs before `connected` exists.
+function underWay() {
+  const { view: now } = document.body.dataset;
+  return now === 'call' || now === 'connecting' && connected;
+}
+
+// The first picture or sound from the other side: the call has been accepted.
+function answered() {
+  if (accepted || over) return;
+  accepted = true;
+  if (connected && !broken) talk();
+}
+
+// The call is under way, with its clock and everything which watches it.
+function talk() {
+  performance.mark('connected');
   if (document.body.dataset.view !== 'call') view('call');
   if (since === undefined) {
     since = performance.now();
@@ -1931,7 +3230,6 @@ function established() {
     ticking = setInterval(tick, 1000);
     painting = setInterval(drawBackdrop, 1000);
   }
-  sign({ path: 'up', ...ownDevices() });
   status();
   showMode();
   examine();
@@ -1950,7 +3248,8 @@ async function reconnect(anyway = false) {
   spare = null;
   let next;
   try {
-    next = await connect(!!link.seat);
+    const early = !!link.meets && !connected;
+    next = await connect(!!link.seat && !(early && performance.now() < meeting), early);
   } catch (error) {
     console.warn(error); // The next tick tries again.
     return;
@@ -1987,19 +3286,36 @@ function changed(peer) {
   if (state === 'connected') established();
   else if (state === 'disconnected' && connected) interrupted();
   else if (state === 'failed') {
-    // The way over the server of the caller may still work; giveUp ends the waiting.
-    if (!connected && link.seat) return;
-    if (!connected) return end(halted('path', 'never'), true);
+    // The way over the server of the caller or the meeting place may still work; giveUp ends the waiting.
+    // Nor may the first try end it while the browser's question is open.
+    if (!connected && (link.seat || link.meets || asking)) return;
+    if (!connected) return unreached();
     interrupted();
     reconnect();
-  } else if (state === 'closed') end(T.ended);
+  } else if (state === 'closed') closed();
+}
+
+// The other side has closed the connection: before an answer this means that there is none.
+function closed() {
+  end(connected && !accepted ? T.declined : T.ended);
+}
+
+// Where settings or an extension forbid UDP (“Disable non-proxied UDP”), the browser gathers no
+// address of its own, so no packet ever leaves. It gathers none either where it only hides the
+// address (“default_public_interface_only”, there is no STUN server): UDP works then, so the advice
+// names the link and the network too. Without a network the gathering never ends.
+function unreached() {
+  const peers = [pc, spare].filter(Boolean);
+  const blocked = navigator.onLine && peers.some(p => p.iceGatheringState === 'complete')
+    && !peers.some(p => /^a=candidate:\S+ \d+ udp /im.test(p.localDescription?.sdp));
+  end(halted('path', blocked ? 'blocked' : 'never'), true);
 }
 
 // The name of the error decides; the browser's own text helps nobody who is not a developer.
 function reason(error) {
   console.warn(error);
   const devices = { NotAllowedError: 'blocked', NotFoundError: 'none', OverconstrainedError: 'none', NotReadableError: 'busy', AbortError: 'busy' }[error.name];
-  if (devices) return halted('devices', devices) + (devices === 'blocked' && apple() ? ` ${app ? T.blockedApp : T.blockedApple}` : '');
+  if (devices) return halted('devices', devices) + (devices === 'blocked' && apple() ? `\n\n${app ? T.blockedApp : T.blockedApple}` : '');
   const [name, value] = { link: ['link', 'broken'], old: ['link', 'old'], outdated: ['page', 'outdated'],
     unconfirmed: ['keys', 'refused'] }[error.message] ?? [];
   return name ? halted(name, value) : T[error.message] || T.other;
@@ -2011,7 +3327,8 @@ const SOUND = { echoCancellation: true, noiseSuppression: true, autoGainControl:
 let chosen = PICTURE;
 
 // Without a usable camera the call goes on with sound only.
-async function capture() {
+async function capture(soundOnly) {
+  if (soundOnly) return navigator.mediaDevices.getUserMedia({ audio: SOUND });
   try {
     return await navigator.mediaDevices.getUserMedia({ audio: SOUND, video: PICTURE });
   } catch (error) {
@@ -2040,6 +3357,11 @@ function openLink() {
   const text = $('link').value.trim();
   const marked = [...text.matchAll(/#([^\s#]+)/g)].map(found => found[1]);
   const fragment = marked.sort((a, b) => b.length - a.length)[0] ?? text;
+  if (book && fragment.startsWith('pair=')) {
+    openAdd();
+    pair(`#${fragment}`);
+    return;
+  }
   try {
     readLink(fragment);
   } catch (error) {
@@ -2060,6 +3382,7 @@ async function checkBrowser() {
 }
 
 function close(peer) {
+  clearTimeout(peer.swapping);
   peer.close();
   peer.worker.terminate();
 }
@@ -2067,6 +3390,18 @@ function close(peer) {
 // Gives a confirmed connection the tracks of the moment; without a camera none for the picture.
 const wire = peer => Promise.all([peer.senders[0].replaceTrack(media.getAudioTracks()[0]),
   peer.senders[1].replaceTrack(media.getVideoTracks()[0] ?? null)]);
+
+// Until its worker works on a stream, WebKit lets the frames of that stream pass as they are. On a
+// busy phone that takes a while. So nothing may flow before all four streams have begun there and
+// the keys, which are sent after that, have arrived.
+async function handOver(peer, lanes) {
+  await peer.begun;
+  await new Promise(done => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = done;
+    peer.worker.postMessage(lanes, [port2]);
+  });
+}
 
 // The key agreement, see src/keys.rs. Camera and microphone reach the connection only at its end.
 function agree(peer, hello, prints) {
@@ -2078,10 +3413,16 @@ function agree(peer, hello, prints) {
     channel.onmessage = null;
     try {
       const { lanes, done, code, name } = await finishHello(hello, new Uint8Array(data), keys.psk, prints());
-      peer.worker.postMessage(lanes);
+      await handOver(peer, lanes);
+      // Closed or replaced meanwhile: whoever did that has said so.
+      if (channel.readyState !== 'open') return;
+      // The program sends nothing before this either.
       channel.send(done);
+      peer.got = [];
+      channel.onmessage = ({ data }) => hear(peer, data);
       // From here on a camera which is switched on or off reaches this connection too.
       peer.confirmed = true;
+      tellDevices(peer);
       await wire(peer);
       peer.code = code;
       peer.name = name;
@@ -2094,12 +3435,20 @@ function agree(peer, hello, prints) {
   };
 }
 
-// With `relayed` also over the TURN server of the caller, if there is one.
-async function connect(relayed = false) {
+// With `relayed` also over the TURN server of the caller, if there is one, with `meeting` over the meeting place.
+async function connect(relayed = false, meeting = false) {
   const hello = await makeHello();
-  const peer = new RTCPeerConnection({ iceServers: relayed ? turnServers(link.turn) : [], bundlePolicy: 'max-bundle', certificates: [certificate] });
+  const iceServers = [...meeting ? PLACES : [], ...relayed ? turnServers(link.turn) : []];
+  const peer = new RTCPeerConnection({ iceServers, bundlePolicy: 'max-bundle', certificates: [certificate] });
   peer.stream = new MediaStream();
   peer.worker = startWorker();
+  peer.begun = new Promise(resolve => {
+    let left = 4; // Picture and sound, in both directions.
+    peer.worker.addEventListener('message', ({ data }) => {
+      if (data === 'heard') answered();
+      if (data === 'begun' && --left === 0) resolve();
+    });
+  });
   peer.ontrack = ({ receiver, track }) => {
     const video = track.kind === 'video';
     receiver.transform = new RTCRtpScriptTransform(peer.worker, { kid: video ? 3 : 2, video, out: false });
@@ -2117,26 +3466,51 @@ async function connect(relayed = false) {
   await peer.setLocalDescription(await peer.createOffer());
   // The caller hanging up closes DTLS at once; the connection state follows much later.
   const transport = peer.getSenders()[0].transport;
-  transport.onstatechange = () => { if (transport.state === 'closed' && peer === pc) end(T.ended); };
+  transport.onstatechange = () => { if (transport.state === 'closed' && peer === pc) closed(); };
   offer = readOffer(peer.localDescription.sdp);
   offer.local = await ownAddress(peer);
   const ufrag = await packOffer(offer, keys);
   await peer.setRemoteDescription({ type: 'answer', sdp: buildAnswer(offer, link, ufrag, keys.password, relayed) });
+  if (meeting) introduce(peer, keys);
   return peer;
 }
 
-async function preview() {
+// “direct” is a call to or from a contact: it goes on to join, so the introduction waits for another time.
+async function preview(soundOnly, direct) {
   $('preview').disabled = true;
   await checkBrowser();
-  media = await capture();
+  media = await capture(soundOnly);
+  // Hung up while the camera was starting: nothing of it stays on.
+  if (over) return media.getTracks().forEach(track => track.stop());
   media.getTracks().forEach(observe);
-  cameraFound = media.getVideoTracks().length > 0;
+  // A camera which was not asked for counts as switched off, not as missing.
+  cameraFound = soundOnly || media.getVideoTracks().length > 0;
   $('self').srcObject = media;
-  view('ready');
-  status();
+  if (direct) buttons(); // The view stays with “connecting”, the words of the call come once it stands.
+  else {
+    view('ready');
+    status();
+  }
   devices().catch(error => console.warn(error));
-  if (!stored('amsel-tour')) openTour();
+  if (!direct && !stored('amsel-tour')) openTour();
 }
+
+// Chromium asks before a page reaches an address in the local network, when the connection is first
+// tried. Where a browser knows no such question, there is nothing to say and nothing to wait for.
+async function localNetwork() {
+  for (const name of ['local-network', 'local-network-access']) {
+    try {
+      return await navigator.permissions.query({ name });
+    } catch {}
+  }
+  return null;
+}
+
+// Only an address of a local network brings the question up.
+const LOCAL_ADDRESS = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|f[cd]|fe[89ab])/i;
+
+// Whether that question may be open; the time it stays open is not the network's fault.
+let asking = false;
 
 async function join() {
   started = true;
@@ -2146,9 +3520,27 @@ async function join() {
   keys = await deriveKeys(link);
   // One certificate for every connection of this call: by it the program knows the same guest.
   certificate = await RTCPeerConnection.generateCertificate({ name: 'ECDSA', namedCurve: 'P-256' });
-  giveUp = setTimeout(() => end(halted('path', 'never'), true), link.seat ? 30000 : 20000);
+  const patience = link.seat ? 30000 : 20000;
+  const network = await localNetwork();
+  asking = network?.state === 'prompt' && link.addresses.some(({ ip }) => LOCAL_ADDRESS.test(ip));
+  // Once longer: nothing tells whether the question is on the screen.
+  giveUp = setTimeout(unreached, asking ? patience + 40000 : patience);
+  if (asking) {
+    network.onchange = () => {
+      asking = false;
+      if (over || connected) return;
+      // Answered: the usual time again, and a fresh try, as the first one may have run out.
+      clearTimeout(giveUp);
+      giveUp = setTimeout(unreached, patience);
+      reconnect();
+    };
+  }
   // Directly first, so that no server sees a call which does not need it.
-  if (link.seat) detour = setTimeout(reconnect, 4000);
+  if (link.meets) {
+    meeting = performance.now() + 5000;
+    setTimeout(() => { if (!connected) reconnect(); }, 2000);
+  }
+  if (link.seat) detour = setTimeout(reconnect, link.meets ? 6000 : 4000);
   pc = await connect();
   show();
   $('remote').requestVideoFrameCallback?.(() => performance.mark('first-frame'));
@@ -2158,6 +3550,9 @@ document.documentElement.lang = LANG;
 for (const part of document.querySelectorAll('[data-t]')) part.textContent = T[part.dataset.t];
 for (const part of document.querySelectorAll('[data-label]')) part.setAttribute('aria-label', T[part.dataset.label]);
 $('link').placeholder = T.linkField;
+localNetwork().then(network => {
+  if (network?.state === 'prompt') $('hint').textContent = `${T.hint} ${T.hintNetwork}`;
+});
 $('tip').textContent = hover.matches ? T.hoverTip : T.holdTip;
 $('always').checked = stored('amsel-always') === 'true';
 document.body.dataset.always = $('always').checked;
@@ -2175,6 +3570,7 @@ new ResizeObserver(() => {
   const height = $('stack').offsetHeight;
   document.documentElement.style.setProperty('--stack', `${height}px`);
   document.body.classList.toggle('tight', !$('card').hidden && height > innerHeight - 240);
+  crowded();
 })
   .observe($('stack'));
 
@@ -2329,8 +3725,20 @@ $('checked').onclick = () => {
   showCheck();
   more(false);
 };
+$('settings').onclick = () => {
+  history.pushState({ more: true }, '');
+  more(true);
+};
+$('codeOpen').onclick = () => showPage('code');
 $('helpOpen').onclick = () => showPage('help');
-$('helpBack').onclick = () => showPage('main');
+$('pageBack').onclick = () => $('panel').dataset.page === 'main' ? more(false) : showPage('main');
+$('colours').value = ['light', 'dark'].find(mode => mode === stored('amsel-mode')) ?? 'system';
+$('black').checked = stored('amsel-black') !== 'false';
+$('colours').onchange = $('black').onchange = () => {
+  store('amsel-mode', $('colours').value);
+  store('amsel-black', $('black').checked);
+  showLook();
+};
 $('peekOn').onchange = () => {
   document.body.dataset.hint = $('peekOn').checked;
   store('amsel-hint', $('peekOn').checked);
@@ -2371,7 +3779,14 @@ window.addEventListener('popstate', () => {
   const state = history.state ?? {};
   if ($('tour').open) return state.tour ? showStep(state.tour) : closeTour();
   if ($('panel').open) return more(false);
+  if ($('sheet').open && !state.sheet) return $('sheet').close();
+  if ($('backup').open && !state.backup) return $('backup').close();
   const { view: now } = document.body.dataset;
+  // Back from adding a contact leads to the list, from the list and the link field to the start.
+  if (book && location.hash.length <= 1 && ['contacts', 'add', 'link'].includes(now) && !(state.add || state.link)) {
+    if (state.contacts) return now === 'contacts' || openContacts();
+    if (!Object.keys(state).length) return openHome();
+  }
   if (!state.call && (now === 'call' || now === 'connecting') && !over) {
     back = true;
     say(T.stillOn);
@@ -2384,7 +3799,7 @@ for (const type of ['pointerup', 'keydown']) {
     if (!back || over || event.altKey || event.metaKey || event.key === 'Alt' || event.key === 'Meta') return;
     back = false;
     history.pushState({ call: true }, '');
-    if (document.body.dataset.view === 'call') status();
+    if (connected) status();
     else say(T.connecting);
   });
 }
@@ -2393,6 +3808,11 @@ $('open').onclick = openLink;
 $('link').addEventListener('paste', () => setTimeout(openLink));
 $('link').addEventListener('keydown', event => { if (event.key === 'Enter') openLink(); });
 $('leave').onclick = () => end(T.ended);
+$('exchange').firstElementChild.checked = exchange;
+$('exchange').firstElementChild.onchange = event => {
+  exchange = event.target.checked;
+  store('amsel-reports', exchange ? 'on' : 'off');
+};
 $('retry').onclick = () => location.reload();
 // A new link pasted into this tab changes only the part after “#” and loads nothing by itself.
 window.addEventListener('hashchange', () => {
@@ -2432,13 +3852,391 @@ async function answerRing(ring) {
   });
   // Without the message in the address, a reload opens the same call again.
   history.replaceState(null, '', call ? `#${call.link}` : location.pathname + location.search);
-  if (!call) return '';
-  const at = new Date(call.time * 1000);
+  if (!call) return null;
+  const at = new Date(call.time * 1000), late = Date.now() - at >= LATE;
+  const time = at.toLocaleTimeString(LANG, { hour: '2-digit', minute: '2-digit' });
   // The name comes last and from a function: it may hold “{time}” or “$”.
-  return (Date.now() - at < LATE ? T.calls : T.late)
-    .replace('{time}', at.toLocaleTimeString(LANG, { hour: '2-digit', minute: '2-digit' }))
-    .replace('{name}', () => call.name);
+  const words = (late ? T.late : T.calls).replace('{time}', time).replace('{name}', () => call.name);
+  return { name: call.name, words, text: late ? T.wasCalling.replace('{time}', time) : T.isCalling };
 }
+
+// A call by notification: a page of its own with two answers. A screen reader gets the whole sentence.
+function showIncoming(call) {
+  paintFace($('incomingFace'), call.name);
+  $('incomingName').textContent = call.name;
+  $('incomingText').textContent = call.text;
+  say(call.words);
+  $('state').classList.add('sr');
+  view('incoming');
+}
+
+function paintFace(element, name) {
+  element.textContent = [...name.trim()][0]?.toLocaleUpperCase(LANG) ?? '';
+  element.dataset.colour = [...name].reduce((sum, letter) => sum + letter.codePointAt(0), 0) % 4;
+}
+
+function whenWas(time, today = T.today, yesterday = T.yesterday, day = T.onDay) {
+  const at = new Date(time * 1000);
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000);
+  return (days === 0 ? today : days === 1 ? yesterday : day)
+    .replace('{date}', at.toLocaleDateString(LANG))
+    .replace('{time}', at.toLocaleTimeString(LANG, { hour: '2-digit', minute: '2-digit' }));
+}
+
+async function listContacts() {
+  const people = await book.list();
+  const part = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+  $('contactList').replaceChildren(...people.map(one => {
+    const row = document.createElement('li'), who = part('button', 'who'), ring = part('button', 'ring');
+    const face = part('span', 'face'), words = document.createElement('span');
+    who.type = ring.type = 'button';
+    face.setAttribute('aria-hidden', 'true');
+    paintFace(face, one.name);
+    words.append(part('span', 'name', one.name), part('small', '', one.last
+      ? whenWas(one.last.time, T.todayRow, T.yesterdayRow, T.dayRow) : T.neverRow));
+    who.append(face, words);
+    who.onclick = () => openContact(one);
+    ring.setAttribute('aria-label', T.callName.replace('{name}', () => one.name));
+    ring.append($('camera').querySelector('.when-on').cloneNode(true));
+    ring.firstChild.removeAttribute('class');
+    // The sheet shows whom it calls and says what went wrong.
+    ring.onclick = () => {
+      openContact(one);
+      callContact(false).catch(error => console.warn(error));
+    };
+    row.append(who, ring);
+    return row;
+  }));
+  $('contactsNone').hidden = $('addFirst').hidden = people.length > 0;
+  $('contactList').hidden = $('backupSave').disabled = !people.length;
+  if (people.length && !stored('amsel-tour-contacts') && document.body.dataset.view === 'contacts'
+    && !document.querySelector('dialog[open]')) showContactsStep();
+}
+
+// The first screen of the app with contacts; every other one is a step from here.
+function openHome() {
+  say('');
+  view('home');
+}
+
+function openContacts() {
+  say('');
+  view('contacts');
+  listContacts().catch(error => {
+    console.warn(error);
+    say(T.noChange);
+  });
+}
+
+// The sheet of one contact has three steps: call, rename, and the question before removing.
+function sheetStep(name, focus) {
+  for (const part of $('sheet').querySelectorAll('[data-step]')) part.hidden = part.dataset.step !== name;
+  $('sheetClose').hidden = name === 'remove';
+  $('sheetClose').textContent = name === 'edit' ? T.cancel : T.done;
+  $('sheetWrong').textContent = '';
+  if (focus) $(focus).focus();
+}
+
+function openContact(one) {
+  person = one;
+  sheets++;
+  paintFace($('sheetFace'), one.name);
+  $('sheetName').textContent = one.name;
+  $('sheetLast').textContent = !one.last ? T.lastNone
+    : (one.last.incoming ? T.lastIn : T.lastOut).replace('{when}', whenWas(one.last.time));
+  sheetStep('main');
+  history.pushState({ sheet: true }, '');
+  $('sheet').showModal();
+  $('callVideo').focus();
+}
+
+async function callContact(soundOnly) {
+  const { id } = person, asked = sheets;
+  // Whoever closes this sheet, and perhaps opens another, does not want this call any more.
+  const gone = () => asked !== sheets || !$('sheet').open;
+  if (!navigator.onLine) {
+    $('sheetWrong').textContent = T.offline;
+    return;
+  }
+  $('callVideo').disabled = $('callSound').disabled = true;
+  let fragment;
+  try {
+    fragment = await book.link(id);
+    readLink(fragment);
+  } catch (error) {
+    console.warn(error);
+    if (!gone()) $('sheetWrong').textContent = T.noCall;
+    return;
+  } finally {
+    $('callVideo').disabled = $('callSound').disabled = false;
+  }
+  if (gone()) return;
+  // The step of the sheet goes first; the address with the link then stands for both steps of the call.
+  await new Promise(done => {
+    window.addEventListener('popstate', done, { once: true });
+    history.back();
+  });
+  history.replaceState(null, '', `#${fragment}`);
+  answer(soundOnly);
+}
+
+// Takes camera and microphone and joins right away: the person has already said that they want this call.
+function answer(soundOnly) {
+  fromContact = true;
+  history.pushState({ call: true }, ''); // As for “Join”: Back does not hang up right away.
+  // Away from the list and the two answers at once: while the camera starts only hanging up is left.
+  say(T.connecting);
+  view('connecting');
+  preview(soundOnly, true).then(() => over || join()).catch(error => over || failed(error));
+}
+
+async function changeContact(change) {
+  try {
+    await change();
+  } catch (error) {
+    console.warn(error);
+    $('sheetWrong').textContent = T.noChange;
+    return;
+  }
+  $('sheet').close();
+  await listContacts();
+}
+
+// The sheet of the backup. What it is busy with is dropped when it is closed.
+let backups = 0, backupMade, backupRead, backupPeople;
+
+function backupStep(name, focus) {
+  for (const part of $('backup').querySelectorAll('[data-step]')) part.hidden = part.dataset.step !== name;
+  $('backupTitle').textContent = name === 'save' || name === 'ready' ? T.backup : T.restore;
+  // As long as something would be lost it says “Cancel”; the question has its own.
+  $('backupClose').textContent = name === 'save' || name === 'open' ? T.cancel : T.done;
+  $('backupClose').hidden = name === 'replace';
+  $('backupWrong').textContent = '';
+  if (focus) $(focus).focus();
+}
+
+function forgetBackup() {
+  backups++;
+  backupMade = backupRead = backupPeople = null;
+  for (const field of $('backup').querySelectorAll('input')) field.value = '';
+  for (const button of $('backup').querySelectorAll('button')) button.disabled = false;
+}
+
+function showBackup(step, focus) {
+  forgetBackup();
+  history.pushState({ backup: true }, '');
+  $('backup').showModal();
+  backupStep(step, focus);
+}
+
+// Runs one slow step: its button waits, and a failure is told. False when the sheet was closed meanwhile.
+async function backupWork(button, work) {
+  const asked = backups;
+  button.disabled = true;
+  $('backupWrong').textContent = '';
+  try {
+    const result = await work();
+    return asked === backups ? { result } : false;
+  } catch (error) {
+    console.warn(error);
+    if (asked === backups) {
+      $('backupWrong').textContent = { foreign: T.backupForeign, version: T.backupVersion, damaged: T.backupDamaged,
+        password: T.backupPassword }[error.message] ?? T.noChange;
+    }
+    return false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function makeBackup(event) {
+  event.preventDefault();
+  const password = $('passwordNew').value;
+  const wrong = password.length < PASSWORD_MIN ? T.passwordShort
+    : password !== $('passwordAgain').value ? T.passwordDiffers : '';
+  $('backupWrong').textContent = wrong;
+  if (wrong) return;
+  const made = await backupWork(event.submitter ?? event.target.querySelector('button'),
+    async () => sealBackup(await book.all(), password));
+  if (!made) return;
+  $('passwordNew').value = $('passwordAgain').value = '';
+  backupMade = new File([made.result], `amsel-contacts-${new Date().toISOString().slice(0, 10)}.txt`,
+    { type: 'text/plain' });
+  backupStep('ready', 'fileSave');
+}
+
+async function chooseBackup() {
+  const file = $('backupFile').files[0];
+  $('backupFile').value = ''; // The same file can be chosen again.
+  if (!file) return;
+  if (!$('backup').open) showBackup('other');
+  const read = await backupWork($('otherFile'), async () => {
+    if (file.size > BACKUP_MOST) throw new Error('foreign');
+    return readBackup(await file.text());
+  });
+  if (!read) return;
+  backupRead = read.result;
+  $('fileName').textContent = file.name;
+  backupStep('open', 'passwordOpen');
+}
+
+// Nothing is replaced without a question.
+async function unlock(event) {
+  event.preventDefault();
+  const opened = await backupWork(event.submitter ?? event.target.querySelector('button'), async () => {
+    const people = await unlockBackup(backupRead, $('passwordOpen').value);
+    const ids = new Set(people.map(one => one.contact));
+    // By the names in the list now: those are what the person knows.
+    return { people, names: (await book.list()).filter(one => ids.has(one.id)).map(one => one.name) };
+  });
+  if (!opened) return;
+  $('passwordOpen').value = '';
+  backupPeople = opened.result.people;
+  if (!opened.result.names.length) return restore(event.submitter ?? event.target.querySelector('button'));
+  $('replaceText').textContent = T.replaceAsk.replace('{names}', () => opened.result.names.join(', '));
+  backupStep('replace', 'replaceNot');
+}
+
+async function restore(button) {
+  const people = backupPeople;
+  if (!await backupWork(button, () => book.restore(people))) return;
+  $('restored').textContent = T.restored.replace('{n}', people.length);
+  backupStep('done', 'backupClose');
+  await listContacts();
+}
+
+function stopScan() {
+  scanning?.abort();
+  scanning = null;
+  $('scan').srcObject = null;
+}
+
+async function pair(text) {
+  if (pairing || !text.trim()) return false; // Pasting and Enter, or the camera beside them: once is enough.
+  pairing = true;
+  $('addWrong').textContent = '';
+  try {
+    await book.add(text.trim());
+  } catch (error) {
+    console.warn(error);
+    $('addWrong').textContent = { old: T.addOld, muted: T.addMuted, silent: T.addSilent }[error.message] ?? T.addBroken;
+    return false;
+  } finally {
+    pairing = false;
+  }
+  if (document.body.dataset.view === 'add') history.back(); // To the list, which shows the new contact.
+  return true;
+}
+
+// The camera is on only as long as this page is open.
+async function scanCode() {
+  stopScan();
+  const stop = scanning = new AbortController();
+  let camera;
+  try {
+    camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  } catch (error) {
+    console.warn(error);
+    if (stop.signal.aborted) return;
+    $('viewfinder').hidden = true;
+    $('addWrong').textContent = T.noCamera;
+    return;
+  }
+  const off = () => camera.getTracks().forEach(track => track.stop());
+  if (stop.signal.aborted) return off();
+  stop.signal.addEventListener('abort', off);
+  $('viewfinder').hidden = false;
+  $('scan').srcObject = camera;
+  while (!stop.signal.aborted) {
+    const text = await book.scan($('scan'), stop.signal);
+    if (stop.signal.aborted || await pair(text)) return;
+    await new Promise(resolve => setTimeout(resolve, 2000)); // The wrong code is still in front of the camera.
+  }
+}
+
+function openAdd() {
+  history.pushState({ add: true }, '');
+  $('contactLink').value = '';
+  $('addWrong').textContent = '';
+  $('viewfinder').hidden = false;
+  say('');
+  view('add');
+  // One question after the other: first the notifications, then the camera.
+  Promise.resolve(book.prepare?.()).catch(error => console.warn(error)).then(() => {
+    if (document.body.dataset.view === 'add') return scanCode();
+  }).catch(error => console.warn(error));
+}
+
+$('contactLink').placeholder = T.pasteContact;
+$('contactsHelp').onclick = showContactsStep;
+$('backupSave').onclick = () => showBackup('save', 'passwordNew');
+$('backup').querySelector('[data-step=save]').onsubmit = makeBackup;
+$('fileSave').onclick = () => handOut(backupMade);
+$('restore').onclick = $('otherFile').onclick = () => $('backupFile').click();
+$('backupFile').onchange = chooseBackup;
+$('backup').querySelector('[data-step=open]').onsubmit = unlock;
+$('replaceNow').onclick = () => restore($('replaceNow'));
+$('replaceNot').onclick = $('backupClose').onclick = () => $('backup').close();
+$('backup').addEventListener('close', () => {
+  // Passwords and contacts do not stay in the page.
+  forgetBackup();
+  if (history.state?.backup) history.back();
+});
+$('backup').addEventListener('click', event => { if (event.target === $('backup')) $('backup').close(); }); // beside it
+$('addOpen').onclick = $('addFirst').onclick = openAdd;
+$('contactsOpen').onclick = () => {
+  history.pushState({ contacts: true }, '');
+  openContacts();
+};
+$('contactLink').addEventListener('paste', () => setTimeout(() => pair($('contactLink').value)));
+$('contactLink').addEventListener('keydown', event => { if (event.key === 'Enter') pair($('contactLink').value); });
+$('linkOpen').onclick = () => {
+  history.pushState({ link: true }, '');
+  say(T.paste);
+  view('link');
+};
+// Anew, so that nothing of the call before stays behind.
+$('home').onclick = () => {
+  history.replaceState(null, '', location.pathname + location.search);
+  location.reload();
+};
+// Without a step before, as behind a link which could not be read, the start is loaded anew.
+$('back').onclick = () => Object.keys(history.state ?? {}).length ? history.back() : $('home').onclick();
+$('sheet').addEventListener('close', () => { if (history.state?.sheet) history.back(); });
+$('sheet').addEventListener('click', event => { if (event.target === $('sheet')) $('sheet').close(); }); // beside it
+$('sheetClose').onclick = () => $('keepName').checkVisibility() ? sheetStep('main', 'edit') : $('sheet').close();
+$('callVideo').onclick = () => callContact(false);
+$('callSound').onclick = () => callContact(true);
+$('edit').onclick = () => {
+  $('newName').value = person.name;
+  sheetStep('edit', 'newName');
+};
+const rename = () => {
+  const name = $('newName').value.trim();
+  if (name) changeContact(() => book.rename(person.id, name));
+  else $('newName').focus();
+};
+$('keepName').onclick = rename;
+$('newName').addEventListener('keydown', event => { if (event.key === 'Enter') rename(); });
+$('remove').onclick = () => {
+  $('removeText').textContent = T.removeAsk.replace('{name}', () => person.name);
+  sheetStep('remove', 'keep');
+};
+$('keep').onclick = () => sheetStep('main', 'remove');
+$('removeNow').onclick = () => changeContact(() => book.remove(person.id));
+$('accept').onclick = () => answer(false);
+$('decline').onclick = () => {
+  history.replaceState(null, '', location.pathname + location.search);
+  if (book) return openHome();
+  say(T.paste);
+  view('link');
+};
+// A locked phone takes the camera away.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && document.body.dataset.view === 'add') {
+    scanCode().catch(error => console.warn(error));
+  }
+});
 
 async function begin() {
   noteDevice();
@@ -2446,11 +4244,25 @@ async function begin() {
   // Only after the load: a service worker which fetches while the page still starts is suspected
   // to freeze the whole tab in Firefox on a slow or busy device. Not reproduced.
   if (offline) addEventListener('load', keepOffline, { once: true });
-  let words = '', unreadable = '';
+  let call = null, unreadable = '';
+  if (location.hash.startsWith('#pair=') && !problem) {
+    // The camera of the phone and messengers open the browser, which shares nothing with the app.
+    if (!book) {
+      say(T.pairHere);
+      return view('over');
+    }
+    const text = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    document.body.classList.add('book');
+    $('contactsOpen').onclick();
+    openAdd();
+    return pair(text);
+  }
   const ring = location.hash.startsWith('#ring=');
+  document.body.classList.toggle('book', !!book);
   if (ring && !problem) {
-    words = await answerRing(location.hash.slice(6)).catch(() => '');
-    if (!words) unreadable = T.ring;
+    call = await answerRing(location.hash.slice(6)).catch(() => null);
+    if (!call) unreadable = T.ring;
   }
   // With a problem the notification stays unopened, for another try.
   if (location.hash.length > 1 && !(ring && problem)) {
@@ -2460,7 +4272,15 @@ async function begin() {
       unreadable ||= halted('link', error.message === 'old' ? 'old' : 'broken');
     }
   }
-  say(unreadable || (problem && halted('page', problem)) || words || (location.hash.length > 1 ? T.start : T.paste));
+  if (!problem && !unreadable) {
+    if (call) return showIncoming(call);
+    if (book && location.hash.length <= 1) {
+      if (history.state?.contacts) return openContacts(); // Loaded anew.
+      history.replaceState(null, '');
+      return openHome();
+    }
+  }
+  say(unreadable || (problem && halted('page', problem)) || (location.hash.length > 1 ? T.start : T.paste));
   view(problem ? 'over' : unreadable || location.hash.length <= 1 ? 'link' : 'start');
 }
 begin();
